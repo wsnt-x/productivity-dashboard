@@ -5,13 +5,17 @@ from collections.abc import AsyncIterator
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from dotenv import load_dotenv
 
 import app.models  # noqa: F401  (registers ORM models on Base.metadata)
-from app.core.config import settings
+from app.api.routes.ai import router as ai_router
+from app.core.config import BASE_DIR, settings
 from app.core.database import Base, SessionLocal, engine
 from app.routers import blocker, pomodoro, statistics, tasks
 from app.schemas.statistics import HealthOut
 from app.services import pomodoro_service
+
+load_dotenv(BASE_DIR / ".env")
 
 API_PREFIX = "/api"
 logger = logging.getLogger("dayflow.api")
@@ -58,6 +62,7 @@ def create_app() -> FastAPI:
     application.include_router(pomodoro.router, prefix=API_PREFIX)
     application.include_router(statistics.router, prefix=API_PREFIX)
     application.include_router(blocker.router, prefix=API_PREFIX)
+    application.include_router(ai_router, prefix=f"{API_PREFIX}/ai", tags=["ai"])
 
     return application
 
