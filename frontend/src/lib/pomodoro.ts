@@ -36,7 +36,10 @@ export type PomodoroTimerState = {
   durationMs: number
   /** Epoch ms when the current interval was started. */
   startedAt: number | null
-  taskId: string | null
+  /** Tasks selected for the focus block, in the order they will be worked on. */
+  taskIds: string[]
+  /** Index of the task the current interval is dedicated to. */
+  taskIndex: number
   focusStreak: number
 }
 
@@ -71,12 +74,24 @@ export function formatClock(ms: number): string {
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
 }
 
+/** Russian plural for the number of focus sessions in a block. */
+export function sessionsWord(count: number): string {
+  const mod10 = count % 10
+  const mod100 = count % 100
+  if (mod10 === 1 && mod100 !== 11) return 'сессия'
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'сессии'
+  return 'сессий'
+}
+
 export function nextPhaseAfter(phase: PomodoroPhase, focusStreak: number, settings: PomodoroSettings): PomodoroPhase {
   if (phase !== 'focus') return 'focus'
   return focusStreak % settings.sessionsBeforeLongBreak === 0 ? 'long_break' : 'short_break'
 }
 
-export function initialTimer(settings: PomodoroSettings): PomodoroTimerState {
+export function initialTimer(
+  settings: PomodoroSettings,
+  taskIds: string[] = [],
+): PomodoroTimerState {
   const duration = phaseDurationMs('focus', settings)
   return {
     phase: 'focus',
@@ -85,9 +100,20 @@ export function initialTimer(settings: PomodoroSettings): PomodoroTimerState {
     remainingMs: duration,
     durationMs: duration,
     startedAt: null,
-    taskId: null,
+    taskIds,
+    taskIndex: 0,
     focusStreak: 0,
   }
+}
+
+/** Task that the current interval is dedicated to. */
+export function currentTaskId(timer: PomodoroTimerState): string | null {
+  return timer.taskIds[timer.taskIndex] ?? null
+}
+
+function nextTaskIndex(timer: PomodoroTimerState): number {
+  if (timer.taskIds.length === 0) return 0
+  return Math.min(timer.taskIndex + 1, timer.taskIds.length - 1)
 }
 
 function buildSession(
@@ -102,7 +128,7 @@ function buildSession(
   return {
     id: `${timer.phase}:${startedAt}`,
     sessionType: timer.phase,
-    taskId: timer.taskId,
+    taskId: currentTaskId(timer),
     startedAt: new Date(startedAt).toISOString(),
     endedAt: new Date(endedAt).toISOString(),
     durationSeconds,
@@ -139,12 +165,14 @@ export function completePhase(
         remainingMs: duration,
         durationMs: duration,
         startedAt: endedAt,
-        taskId: timer.taskId,
+        taskIds: timer.taskIds,
+        taskIndex: nextTaskIndex(timer),
         focusStreak,
       },
     }
   }
 
+  const blockFinished = timer.phase === 'long_break'
   const duration = phaseDurationMs('focus', settings)
 
   return {
@@ -156,8 +184,9 @@ export function completePhase(
       remainingMs: duration,
       durationMs: duration,
       startedAt: null,
-      taskId: timer.taskId,
-      focusStreak: timer.phase === 'long_break' ? 0 : timer.focusStreak,
+      taskIds: blockFinished ? [] : timer.taskIds,
+      taskIndex: blockFinished ? 0 : timer.taskIndex,
+      focusStreak: blockFinished ? 0 : timer.focusStreak,
     },
   }
 }
@@ -184,12 +213,14 @@ export function skipPhase(timer: PomodoroTimerState, settings: PomodoroSettings,
         remainingMs: duration,
         durationMs: duration,
         startedAt: null,
-        taskId: timer.taskId,
+        taskIds: timer.taskIds,
+        taskIndex: timer.taskIndex,
         focusStreak: timer.focusStreak,
       },
     }
   }
 
+  const blockFinished = timer.phase === 'long_break'
   const duration = phaseDurationMs('focus', settings)
   return {
     session,
@@ -200,8 +231,9 @@ export function skipPhase(timer: PomodoroTimerState, settings: PomodoroSettings,
       remainingMs: duration,
       durationMs: duration,
       startedAt: null,
-      taskId: timer.taskId,
-      focusStreak: timer.phase === 'long_break' ? 0 : timer.focusStreak,
+      taskIds: blockFinished ? [] : timer.taskIds,
+      taskIndex: blockFinished ? 0 : timer.taskIndex,
+      focusStreak: blockFinished ? 0 : timer.focusStreak,
     },
   }
 }

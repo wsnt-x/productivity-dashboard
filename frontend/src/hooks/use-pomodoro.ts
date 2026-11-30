@@ -14,13 +14,19 @@ export type PomodoroContextValue = {
   progress: number
   sessions: PomodoroSession[]
   todayFocus: { count: number; totalSeconds: number }
+  /** Clears the in-memory session history after the statistics reset. */
+  clearSessions: () => void
   start: () => void
   pause: () => void
   resume: () => void
   reset: () => void
   skip: () => void
-  selectTask: (taskId: string | null) => void
-  startFocus: (taskId: string | null) => void
+  /** Replaces the task list of the current focus block (idle only). */
+  selectPlan: (taskIds: string[]) => void
+  /** Makes another task from the block the current one. */
+  selectPlanTask: (taskId: string) => void
+  /** Starts a fresh focus block with the given task list. */
+  startFocus: (taskIds: string[]) => void
 }
 
 export const PomodoroContext = createContext<PomodoroContextValue | null>(null)

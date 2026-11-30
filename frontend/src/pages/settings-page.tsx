@@ -1,11 +1,23 @@
+import { Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 
 import { PageShell } from '@/components/common/page-shell'
 import { BlockerSettings } from '@/components/settings/blocker-settings'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { usePomodoro } from '@/hooks/use-pomodoro'
+import { resetStatistics } from '@/lib/api'
 import { DEFAULT_POMODORO_SETTINGS, type PomodoroSettings } from '@/lib/pomodoro'
 
 type SettingsForm = {
@@ -31,11 +43,15 @@ function parseNumber(value: string, min: number, max: number): number | null {
 }
 
 export function SettingsPage() {
-  const { settings, updateSettings, timer } = usePomodoro()
+  const { settings, updateSettings, timer, clearSessions } = usePomodoro()
   const [form, setForm] = useState<SettingsForm>(() => toForm(settings))
   const [error, setError] = useState<string | null>(null)
   const [isSaved, setSaved] = useState(false)
   const [isSaving, setSaving] = useState(false)
+  const [isResetOpen, setResetOpen] = useState(false)
+  const [isResetting, setResetting] = useState(false)
+  const [resetStatus, setResetStatus] = useState<string | null>(null)
+  const [resetError, setResetError] = useState<string | null>(null)
 
   function updateField(field: keyof SettingsForm, value: string) {
     setForm((current) => ({ ...current, [field]: value }))
@@ -86,6 +102,28 @@ export function SettingsPage() {
     setForm(toForm(DEFAULT_POMODORO_SETTINGS))
     setError(null)
     setSaved(false)
+  }
+
+  async function handleResetStatistics() {
+    setResetting(true)
+    setResetError(null)
+
+    try {
+      const result = await resetStatistics()
+      clearSessions()
+      setResetOpen(false)
+      setResetStatus(
+        result.deletedSessions > 0
+          ? `Удалено сессий: ${result.deletedSessions}. Статистика обнулена.`
+          : 'Статистика уже была пуста.',
+      )
+    } catch (error) {
+      setResetError(
+        error instanceof Error ? error.message : 'Не удалось сбросить статистику',
+      )
+    } finally {
+      setResetting(false)
+    }
   }
 
   return (
@@ -197,6 +235,73 @@ export function SettingsPage() {
 
       <BlockerSettings />
 
+      <section
+        aria-labelledby="data-settings-heading"
+        className="rounded-xl border border-border bg-card p-5"
+      >
+        <div className="flex flex-col gap-1">
+          <h2 id="data-settings-heading" className="text-sm font-semibold">
+            Данные
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Сброс статистики удаляет всю историю Pomodoro-сессий: время концентрации, сессии и
+            графики. Задачи, дедлайны и статусы остаются.
+          </p>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <Button
+            variant="destructive"
+            onClick={() => {
+              setResetStatus(null)
+              setResetError(null)
+              setResetOpen(true)
+            }}
+          >
+            <Trash2 />
+            Сбросить статистику
+          </Button>
+          {resetStatus && (
+            <p role="status" className="text-xs font-medium text-success-strong">
+              {resetStatus}
+            </p>
+          )}
+        </div>
+      </section>
+
+      <AlertDialog
+        open={isResetOpen}
+        onOpenChange={(open) => {
+          if (!isResetting) setResetOpen(open)
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Сбросить статистику?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Вся история Pomodoro-сессий будет удалена без возможности восстановления. Задачи
+              и их статусы останутся на месте.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+
+          {resetError && (
+            <p role="alert" className="text-xs font-medium text-destructive-strong">
+              {resetError}
+            </p>
+          )}
+
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isResetting}>Отмена</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              disabled={isResetting}
+              onClick={handleResetStatistics}
+            >
+              {isResetting ? 'Сброс…' : 'Сбросить'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </PageShell>
   )
 }

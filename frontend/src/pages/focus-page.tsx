@@ -2,13 +2,14 @@ import { ArrowLeft, Maximize2, Minimize2, Pause, Play, RotateCcw, SkipForward } 
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import { SelectField } from '@/components/common/select-field'
 import { ExtensionInstallHint } from '@/components/extension/extension-install-hint'
+import { FocusPlanList } from '@/components/pomodoro/focus-plan-list'
+import { FocusPlanPicker } from '@/components/pomodoro/focus-plan-picker'
 import { PomodoroRing } from '@/components/pomodoro/pomodoro-ring'
 import { Button } from '@/components/ui/button'
 import { usePomodoro } from '@/hooks/use-pomodoro'
 import { useTasks } from '@/hooks/use-tasks'
-import { formatClock, PHASE_LABELS } from '@/lib/pomodoro'
+import { currentTaskId, formatClock, PHASE_LABELS, sessionsWord } from '@/lib/pomodoro'
 import { cn } from '@/lib/utils'
 
 export function FocusPage() {
@@ -23,15 +24,28 @@ export function FocusPage() {
     resume,
     reset,
     skip,
-    selectTask,
+    selectPlan,
+    selectPlanTask,
+    startFocus,
   } = usePomodoro()
-  const { tasks } = useTasks()
+  const { tasks, toggleTask } = useTasks()
   const [isFullscreen, setFullscreen] = useState(false)
 
   const activeTasks = tasks.filter((task) => task.status !== 'completed')
-  const currentTask = tasks.find((task) => task.id === timer.taskId)
+  const planTasks = timer.taskIds
+    .map((taskId) => tasks.find((task) => task.id === taskId))
+    .filter((task) => task !== undefined)
+  const current = currentTaskId(timer)
+  const currentTask = tasks.find((task) => task.id === current)
   const isIdle = timer.status === 'idle'
-  const cycleFilled = Math.min(timer.focusStreak, settings.sessionsBeforeLongBreak)
+  const blockSize = settings.sessionsBeforeLongBreak
+  const intervalNumber = Math.min(timer.focusStreak + 1, blockSize)
+  const blockComplete = timer.focusStreak >= blockSize
+  const cycleFilled = Math.min(timer.focusStreak, blockSize)
+  const completedTasks = planTasks.filter((task) => task.status === 'completed').length
+  const selectedDraft = timer.taskIds.filter((taskId) =>
+    activeTasks.some((task) => task.id === taskId),
+  )
 
   useEffect(() => {
     function handleFullscreenChange() {
@@ -53,6 +67,36 @@ export function FocusPage() {
     } catch {
       // Fullscreen can be blocked by the browser — the timer keeps working without it.
     }
+  }
+
+  function handlePlanChange(taskIds: string[]) {
+    selectPlan(taskIds)
+  }
+
+  function handleToggleTask(taskId: string) {
+    const task = tasks.find((item) => item.id === taskId)
+    const willComplete = task !== undefined && task.status !== 'completed'
+    toggleTask(taskId)
+
+    // Keep the block moving: once the current task is done, the next
+    // unfinished task becomes current without waiting for the interval end.
+    if (willComplete && taskId === current) {
+      const next = planTasks.find(
+        (item) => item.id !== taskId && item.status !== 'completed',
+      )
+      if (next) selectPlanTask(next.id)
+    }
+  }
+
+  function handleStart() {
+    // Starting a fresh block drops tasks that were completed elsewhere;
+    // continuing a block after a break keeps the current position.
+    if (timer.phase === 'focus' && timer.focusStreak === 0) {
+      startFocus(selectedDraft)
+      return
+    }
+
+    start()
   }
 
   const statusLabel =
@@ -93,10 +137,12 @@ export function FocusPage() {
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-8 px-4 pb-14">
+      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-7 px-4 pb-14">
         <div className="flex flex-col items-center gap-2 text-center">
           <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
             {PHASE_LABELS[timer.phase]}
+            {timer.taskIds.length > 0 &&
+              ` · ${blockComplete ? 'блок завершён' : `сессия ${intervalNumber} из ${blockSize}`}`}
           </p>
           <h1 className="max-w-lg text-xl font-semibold tracking-tight break-words">
             {currentTask ? currentTask.title : 'Без задачи'}
@@ -121,9 +167,13 @@ export function FocusPage() {
                 Продолжить
               </Button>
             ) : (
-              <Button size="lg" className="h-10 px-5" onClick={start}>
+              <Button size="lg" className="h-10 px-5" onClick={handleStart}>
                 <Play />
-                {timer.phase === 'focus' ? 'Начать фокус' : 'Начать перерыв'}
+                {timer.phase === 'focus'
+                  ? timer.focusStreak > 0
+                    ? 'Продолжить блок'
+                    : 'Начать блок'
+                  : 'Начать перерыв'}
               </Button>
             )}
 
@@ -155,9 +205,9 @@ export function FocusPage() {
             <div
               className="flex gap-1.5"
               role="img"
-              aria-label={`Сессий до длинного перерыва: ${cycleFilled} из ${settings.sessionsBeforeLongBreak}`}
+              aria-label={`Сессий в блоке: ${cycleFilled} из ${blockSize}`}
             >
-              {Array.from({ length: settings.sessionsBeforeLongBreak }).map((_, index) => (
+              {Array.from({ length: blockSize }).map((_, index) => (
                 <span
                   key={index}
                   className={cn(
@@ -170,34 +220,60 @@ export function FocusPage() {
           </div>
         </div>
 
-        <div className="flex w-full max-w-xs flex-col items-center gap-2">
-          <label
-            htmlFor="focus-task"
-            className="text-xs font-medium text-muted-foreground"
-          >
-            Задача сессии
-          </label>
-          <SelectField
-            id="focus-task"
-            value={timer.taskId ?? ''}
-            options={[
-              { value: '', label: 'Без задачи' },
-              ...activeTasks.map((task) => ({ value: task.id, label: task.title })),
-            ]}
-            onValueChange={(value) => selectTask(value === '' ? null : value)}
-            disabled={!isIdle}
-            className="w-full"
-            aria-label="Задача для Pomodoro-сессии"
-          />
-          {activeTasks.length === 0 && (
-            <p className="text-center text-xs text-muted-foreground">
-              Активных задач нет.{' '}
-              <Link to="/tasks" className="font-medium text-primary hover:underline">
-                Создать задачу
-              </Link>
-            </p>
+        <section
+          aria-labelledby="focus-plan-heading"
+          className="w-full rounded-xl border border-border bg-card p-4 text-left"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="flex flex-col gap-0.5">
+              <h2 id="focus-plan-heading" className="text-sm font-semibold">
+                План фокуса
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                {isIdle
+                  ? `Блок: ${blockSize} ${sessionsWord(blockSize)} по ${settings.workMinutes} мин (${blockSize * settings.workMinutes} мин фокуса). Отметьте задачи, которые нужно закрыть.`
+                  : `${completedTasks} из ${planTasks.length} задач выполнено`}
+              </p>
+            </div>
+            <span className="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
+              {blockComplete ? 'Блок завершён' : `Сессия ${intervalNumber} из ${blockSize}`}
+            </span>
+          </div>
+
+          {isIdle ? (
+            activeTasks.length > 0 ? (
+              <>
+                <FocusPlanPicker
+                  className="mt-3 max-h-52"
+                  tasks={activeTasks}
+                  selectedIds={selectedDraft}
+                  onChange={handlePlanChange}
+                />
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Выбрано задач: {selectedDraft.length}
+                </p>
+              </>
+            ) : (
+              <p className="mt-3 rounded-lg border border-dashed border-border px-3 py-4 text-center text-sm text-muted-foreground">
+                Активных задач нет.{' '}
+                <Link to="/tasks" className="font-medium text-primary hover:underline">
+                  Создать задачу
+                </Link>
+              </p>
+            )
+          ) : (
+            <FocusPlanList
+              className="mt-3 max-h-52 overflow-y-auto"
+              tasks={planTasks}
+              currentTaskId={current}
+              onSelectTask={selectPlanTask}
+              onToggleTask={handleToggleTask}
+            />
           )}
-          <Link to="/settings" className="text-xs text-muted-foreground hover:text-foreground">
+        </section>
+
+        <div className="flex flex-col items-center gap-2 text-xs text-muted-foreground">
+          <Link to="/settings" className="hover:text-foreground">
             Настройки Pomodoro
           </Link>
           <div className="w-full max-w-sm">

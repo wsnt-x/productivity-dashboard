@@ -1,11 +1,10 @@
 import { ArrowRight, Pause, Play, Timer } from 'lucide-react'
-import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
-import { SelectField } from '@/components/common/select-field'
+import { FocusPlanPicker } from '@/components/pomodoro/focus-plan-picker'
 import { Button } from '@/components/ui/button'
 import { usePomodoro } from '@/hooks/use-pomodoro'
-import { formatClock, PHASE_LABELS } from '@/lib/pomodoro'
+import { currentTaskId, formatClock, PHASE_LABELS, sessionsWord } from '@/lib/pomodoro'
 import type { Task } from '@/lib/tasks'
 
 type PomodoroCardProps = {
@@ -13,16 +12,31 @@ type PomodoroCardProps = {
 }
 
 export function PomodoroCard({ tasks }: PomodoroCardProps) {
-  const { settings, timer, remainingMs, pause, resume, startFocus } = usePomodoro()
-  const [selectedTaskId, setSelectedTaskId] = useState('')
+  const { settings, timer, remainingMs, pause, resume, selectPlan, startFocus, start } =
+    usePomodoro()
   const navigate = useNavigate()
 
   const activeTasks = tasks.filter((task) => task.status !== 'completed')
-  const currentTask = tasks.find((task) => task.id === timer.taskId)
+  const currentTask = tasks.find((task) => task.id === currentTaskId(timer))
   const isIdle = timer.status === 'idle'
+  const isPlanning = isIdle && timer.phase === 'focus'
+  const blockSize = settings.sessionsBeforeLongBreak
+  const intervalNumber = Math.min(timer.focusStreak + 1, blockSize)
+  const blockComplete = timer.focusStreak >= blockSize
+  const selectedDraft = timer.taskIds.filter((taskId) =>
+    activeTasks.some((task) => task.id === taskId),
+  )
+
+  function handlePlanChange(taskIds: string[]) {
+    selectPlan(taskIds)
+  }
 
   function handleStart() {
-    startFocus(selectedTaskId === '' ? null : selectedTaskId)
+    if (timer.phase === 'focus' && timer.focusStreak === 0) {
+      startFocus(selectedDraft)
+    } else {
+      start()
+    }
     navigate('/focus')
   }
 
@@ -40,36 +54,22 @@ export function PomodoroCard({ tasks }: PomodoroCardProps) {
             <Timer className="size-3.5" aria-hidden="true" />
             Pomodoro
           </h2>
-          <p className="text-3xl font-semibold tabular-nums">
-            {formatClock(isIdle ? settings.workMinutes * 60_000 : remainingMs)}
-          </p>
+          <p className="text-3xl font-semibold tabular-nums">{formatClock(remainingMs)}</p>
           <p className="text-xs text-muted-foreground">
-            {isIdle
-              ? `Фокус-сессия на ${settings.workMinutes} мин`
-              : `${PHASE_LABELS[timer.phase]} · ${currentTask ? currentTask.title : 'Без задачи'}`}
+            {isPlanning
+              ? `Блок: ${blockSize} ${sessionsWord(blockSize)} по ${settings.workMinutes} мин · ${blockSize * settings.workMinutes} мин фокуса`
+              : `${PHASE_LABELS[timer.phase]}${currentTask ? ` · ${currentTask.title}` : ''}${timer.taskIds.length > 0 ? ` · ${blockComplete ? 'блок завершён' : `${intervalNumber}/${blockSize}`}` : ''}`}
           </p>
         </div>
 
-        {isIdle ? (
-          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-            <SelectField
-              value={selectedTaskId}
-              options={[
-                { value: '', label: 'Без задачи' },
-                ...activeTasks.map((task) => ({ value: task.id, label: task.title })),
-              ]}
-              onValueChange={setSelectedTaskId}
-              aria-label="Задача для Pomodoro-сессии"
-              className="w-full sm:w-56"
-            />
-            <Button onClick={handleStart}>
-              <Play />
-              Начать фокус
-            </Button>
-          </div>
-        ) : (
+        {!isPlanning && (
           <div className="flex flex-wrap items-center gap-2">
-            {timer.status === 'running' ? (
+            {isIdle ? (
+              <Button onClick={handleStart}>
+                <Play />
+                Начать перерыв
+              </Button>
+            ) : timer.status === 'running' ? (
               <Button variant="outline" onClick={pause}>
                 <Pause />
                 Пауза
@@ -90,6 +90,36 @@ export function PomodoroCard({ tasks }: PomodoroCardProps) {
           </div>
         )}
       </div>
+
+      {isPlanning && (
+        <div className="mt-4 flex flex-col gap-3">
+          {activeTasks.length > 0 ? (
+            <FocusPlanPicker
+              className="max-h-44"
+              tasks={activeTasks}
+              selectedIds={selectedDraft}
+              onChange={handlePlanChange}
+            />
+          ) : (
+            <p className="rounded-lg border border-dashed border-border px-3 py-4 text-center text-sm text-muted-foreground">
+              Активных задач нет.{' '}
+              <Link to="/tasks" className="font-medium text-primary hover:underline">
+                Создать задачу
+              </Link>
+            </p>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs text-muted-foreground">
+              Выбрано задач: {selectedDraft.length}
+            </p>
+            <Button onClick={handleStart}>
+              <Play />
+              {timer.focusStreak > 0 ? 'Продолжить блок' : 'Начать блок'}
+            </Button>
+          </div>
+        </div>
+      )}
     </section>
   )
 }

@@ -107,6 +107,11 @@ function PomodoroStateProvider({
     [queryClient],
   )
 
+  const clearSessions = useCallback(() => {
+    setSessions([])
+    queryClient.setQueryData<PomodoroSession[]>(POMODORO_SESSIONS_QUERY_KEY, [])
+  }, [queryClient])
+
   useEffect(() => {
     saveTimer(timer)
   }, [timer])
@@ -248,25 +253,44 @@ function PomodoroStateProvider({
     void persistSession(result.session)
   }, [timer, settings, persistSession])
 
-  const selectTask = useCallback((taskId: string | null) => {
-    setTimer((current) => ({ ...current, taskId }))
+  const selectPlan = useCallback((taskIds: string[]) => {
+    setTimer((current) => {
+      if (current.status !== 'idle') return current
+
+      return {
+        ...current,
+        taskIds: Array.from(new Set(taskIds)),
+        taskIndex: 0,
+        // Any change to the block plan starts a fresh 4-session cycle.
+        focusStreak: 0,
+      }
+    })
+  }, [])
+
+  const selectPlanTask = useCallback((taskId: string) => {
+    setTimer((current) => {
+      const index = current.taskIds.indexOf(taskId)
+      if (index === -1) return current
+      return { ...current, taskIndex: index }
+    })
   }, [])
 
   const startFocus = useCallback(
-    (taskId: string | null) => {
+    (taskIds: string[]) => {
       const nowMs = Date.now()
       const duration = phaseDurationMs('focus', settings)
 
-      setTimer((current) => ({
-        ...current,
+      setTimer({
         phase: 'focus',
         status: 'running',
         endsAt: nowMs + duration,
         remainingMs: duration,
         durationMs: duration,
         startedAt: nowMs,
-        taskId,
-      }))
+        taskIds: Array.from(new Set(taskIds)),
+        taskIndex: 0,
+        focusStreak: 0,
+      })
     },
     [settings],
   )
@@ -297,12 +321,14 @@ function PomodoroStateProvider({
       progress,
       sessions,
       todayFocus,
+      clearSessions,
       start,
       pause,
       resume,
       reset,
       skip,
-      selectTask,
+      selectPlan,
+      selectPlanTask,
       startFocus,
     }),
     [
@@ -313,12 +339,14 @@ function PomodoroStateProvider({
       progress,
       sessions,
       todayFocus,
+      clearSessions,
       start,
       pause,
       resume,
       reset,
       skip,
-      selectTask,
+      selectPlan,
+      selectPlanTask,
       startFocus,
     ],
   )

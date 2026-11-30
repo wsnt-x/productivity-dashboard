@@ -1,6 +1,6 @@
 from datetime import date, datetime, time, timedelta, timezone, tzinfo
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.models.pomodoro import PomodoroSession
@@ -13,6 +13,13 @@ from app.schemas.statistics import (
 )
 
 PERIOD_DAYS = {"day": 1, "week": 7, "month": 30}
+
+
+def reset_statistics(db: Session) -> int:
+    """Deletes the Pomodoro history used by statistics; tasks stay untouched."""
+    result = db.execute(delete(PomodoroSession))
+    db.commit()
+    return result.rowcount or 0
 
 
 def _local_timezone() -> tzinfo | None:

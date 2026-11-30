@@ -1,6 +1,6 @@
 import { format } from 'date-fns'
 import { ru } from 'date-fns/locale'
-import { CalendarDays, Menu } from 'lucide-react'
+import { Menu } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 
@@ -32,10 +32,6 @@ export function Header({ onOpenMenu }: HeaderProps) {
         </p>
       </div>
 
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <CalendarDays className="size-4" aria-hidden="true" />
-        <span className="hidden sm:inline">Личное пространство</span>
-      </div>
     </header>
   )
 }

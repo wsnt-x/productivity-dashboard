@@ -32,5 +32,9 @@ class StatisticsOut(ApiModel):
     categories: list[CategoryPoint]
 
 
+class StatisticsResetOut(ApiModel):
+    deleted_sessions: int
+
+
 class HealthOut(ApiModel):
     status: str
