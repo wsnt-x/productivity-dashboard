@@ -5,9 +5,11 @@ import logging
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
+from starlette.concurrency import run_in_threadpool
 from starlette.requests import ClientDisconnect
 
 from app.services.gemini_service import GeminiService, GeminiServiceError
+from app.services.sdamgia_parser import SdamgiaImportError, parse_tasks_from_url
 
 logger = logging.getLogger(__name__)
 
@@ -29,10 +31,19 @@ class AnalyzeRequest(BaseModel):
     question: str
 
 
+class ImportTasksRequest(BaseModel):
+    url: str
+
+
 def sse_event(payload: dict | str) -> str:
     if isinstance(payload, str):
         return f"data: {payload}\n\n"
     return f"data: {json.dumps(payload, ensure_ascii=False)}\n\n"
+
+
+def error_detail(exc: Exception) -> str:
+    message = str(exc).strip()
+    return message or exc.__class__.__name__
 
 
 @router.post("/chat")
@@ -63,6 +74,21 @@ async def chat(payload: ChatRequest, request: Request) -> StreamingResponse:
         media_type="text/event-stream",
         headers=SSE_HEADERS,
     )
+
+
+@router.post("/import-tasks")
+async def import_tasks(payload: ImportTasksRequest) -> list[dict]:
+    try:
+        return await run_in_threadpool(parse_tasks_from_url, payload.url)
+    except ValueError as exc:
+        logger.warning("Sdamgia import validation failed: %s", exc)
+        raise HTTPException(status_code=400, detail=error_detail(exc)) from exc
+    except SdamgiaImportError as exc:
+        logger.warning("Sdamgia import failed: %s", exc)
+        raise HTTPException(status_code=400, detail=error_detail(exc)) from exc
+    except Exception as exc:
+        logger.exception("Unexpected sdamgia import error")
+        raise HTTPException(status_code=500, detail=error_detail(exc)) from exc
 
 
 @router.post("/analyze")

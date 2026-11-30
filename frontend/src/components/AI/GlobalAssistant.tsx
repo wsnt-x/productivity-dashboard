@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import { streamChat } from "../../api/aiApi";
 
 type Message = {
@@ -16,14 +22,17 @@ export default function GlobalAssistant() {
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const isStreamingRef = useRef(false);
 
   useEffect(() => {
     scrollRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages, isLoading]);
 
-  const sendMessage = async () => {
-    const prompt = input.trim();
-    if (!prompt || isLoading) return;
+  const sendPrompt = useCallback(async (rawPrompt: string) => {
+    const prompt = rawPrompt.trim();
+    if (!prompt || isStreamingRef.current) return;
+
+    isStreamingRef.current = true;
 
     const userMessage: Message = {
       id: createId(),
@@ -37,7 +46,6 @@ export default function GlobalAssistant() {
       userMessage,
       { id: assistantId, role: "assistant", content: "" },
     ]);
-    setInput("");
     setIsLoading(true);
 
     try {
@@ -61,6 +69,7 @@ export default function GlobalAssistant() {
         ),
       );
     } finally {
+      isStreamingRef.current = false;
       setIsLoading(false);
       setMessages((prev) =>
         prev.map((message) =>
@@ -70,6 +79,28 @@ export default function GlobalAssistant() {
         ),
       );
     }
+  }, []);
+
+  useEffect(() => {
+    const handler = (event: Event) => {
+      const detail = (event as CustomEvent<{ prompt?: string }>).detail;
+      const prompt = detail?.prompt?.trim();
+      if (!prompt) return;
+
+      setIsOpen(true);
+      void sendPrompt(prompt);
+    };
+
+    window.addEventListener("dayflow:ask-ai", handler);
+    return () => window.removeEventListener("dayflow:ask-ai", handler);
+  }, [sendPrompt]);
+
+  const sendMessage = () => {
+    const prompt = input.trim();
+    if (!prompt || isStreamingRef.current) return;
+
+    setInput("");
+    void sendPrompt(prompt);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {

@@ -5,6 +5,7 @@ from collections.abc import AsyncIterator
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from dotenv import load_dotenv
 
 import app.models  # noqa: F401  (registers ORM models on Base.metadata)
@@ -18,6 +19,8 @@ from app.services import pomodoro_service
 load_dotenv(BASE_DIR / ".env")
 
 API_PREFIX = "/api"
+STATIC_DIR = BASE_DIR / "static"
+STATIC_DIR.mkdir(parents=True, exist_ok=True)
 logger = logging.getLogger("dayflow.api")
 
 
@@ -63,6 +66,8 @@ def create_app() -> FastAPI:
     application.include_router(statistics.router, prefix=API_PREFIX)
     application.include_router(blocker.router, prefix=API_PREFIX)
     application.include_router(ai_router, prefix=f"{API_PREFIX}/ai", tags=["ai"])
+
+    application.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
     return application
 
