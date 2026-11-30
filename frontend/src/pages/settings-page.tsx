@@ -1,0 +1,202 @@
+import { useState, type FormEvent } from 'react'
+
+import { PageShell } from '@/components/common/page-shell'
+import { BlockerSettings } from '@/components/settings/blocker-settings'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { usePomodoro } from '@/hooks/use-pomodoro'
+import { DEFAULT_POMODORO_SETTINGS, type PomodoroSettings } from '@/lib/pomodoro'
+
+type SettingsForm = {
+  work: string
+  short: string
+  long: string
+  sessions: string
+}
+
+function toForm(settings: PomodoroSettings): SettingsForm {
+  return {
+    work: String(settings.workMinutes),
+    short: String(settings.shortBreakMinutes),
+    long: String(settings.longBreakMinutes),
+    sessions: String(settings.sessionsBeforeLongBreak),
+  }
+}
+
+function parseNumber(value: string, min: number, max: number): number | null {
+  const parsed = Number(value)
+  if (!Number.isInteger(parsed) || parsed < min || parsed > max) return null
+  return parsed
+}
+
+export function SettingsPage() {
+  const { settings, updateSettings, timer } = usePomodoro()
+  const [form, setForm] = useState<SettingsForm>(() => toForm(settings))
+  const [error, setError] = useState<string | null>(null)
+  const [isSaved, setSaved] = useState(false)
+  const [isSaving, setSaving] = useState(false)
+
+  function updateField(field: keyof SettingsForm, value: string) {
+    setForm((current) => ({ ...current, [field]: value }))
+    setSaved(false)
+    setError(null)
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+
+    const work = parseNumber(form.work, 1, 180)
+    const short = parseNumber(form.short, 1, 60)
+    const long = parseNumber(form.long, 1, 120)
+    const sessions = parseNumber(form.sessions, 1, 12)
+
+    if (work === null || short === null || long === null || sessions === null) {
+      setError(
+        'Проверьте значения: работа 1–180 мин, короткий перерыв 1–60 мин, длинный перерыв 1–120 мин, сессий до длинного перерыва 1–12.',
+      )
+      setSaved(false)
+      return
+    }
+
+    const next: PomodoroSettings = {
+      workMinutes: work,
+      shortBreakMinutes: short,
+      longBreakMinutes: long,
+      sessionsBeforeLongBreak: sessions,
+    }
+
+    setSaving(true)
+    try {
+      await updateSettings(next)
+      setForm(toForm(next))
+      setError(null)
+      setSaved(true)
+    } catch (error) {
+      setSaved(false)
+      setError(
+        error instanceof Error ? error.message : 'Не удалось сохранить настройки',
+      )
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  function handleDefaults() {
+    setForm(toForm(DEFAULT_POMODORO_SETTINGS))
+    setError(null)
+    setSaved(false)
+  }
+
+  return (
+    <PageShell
+      title="Settings"
+      description="Настройки Pomodoro и блокировки отвлекающих сайтов."
+    >
+      <section
+        aria-labelledby="pomodoro-settings-heading"
+        className="rounded-xl border border-border bg-card p-5"
+      >
+        <div className="flex flex-col gap-1">
+          <h2 id="pomodoro-settings-heading" className="text-sm font-semibold">
+            Pomodoro
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Длительности интервалов и количество сессий до длинного перерыва.
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} noValidate className="mt-4 flex flex-col gap-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="work-minutes">Рабочая сессия, мин</Label>
+              <Input
+                id="work-minutes"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={180}
+                step={1}
+                value={form.work}
+                onChange={(event) => updateField('work', event.target.value)}
+                className="h-9"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="short-break-minutes">Короткий перерыв, мин</Label>
+              <Input
+                id="short-break-minutes"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={60}
+                step={1}
+                value={form.short}
+                onChange={(event) => updateField('short', event.target.value)}
+                className="h-9"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="long-break-minutes">Длинный перерыв, мин</Label>
+              <Input
+                id="long-break-minutes"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={120}
+                step={1}
+                value={form.long}
+                onChange={(event) => updateField('long', event.target.value)}
+                className="h-9"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="sessions-before-long">Сессий до длинного перерыва</Label>
+              <Input
+                id="sessions-before-long"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={12}
+                step={1}
+                value={form.sessions}
+                onChange={(event) => updateField('sessions', event.target.value)}
+                className="h-9"
+              />
+            </div>
+          </div>
+
+          {error && (
+            <p role="alert" className="text-xs font-medium text-destructive-strong">
+              {error}
+            </p>
+          )}
+
+          {timer.status !== 'idle' && (
+            <p className="text-xs text-muted-foreground">
+              Новые длительности применятся к следующим интервалам. Текущая сессия продолжится
+              по прежним настройкам.
+            </p>
+          )}
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="submit" disabled={isSaving}>
+              {isSaving ? 'Сохранение…' : 'Сохранить'}
+            </Button>
+            <Button type="button" variant="ghost" onClick={handleDefaults}>
+              Значения по умолчанию
+            </Button>
+            {isSaved && (
+              <p role="status" className="text-xs font-medium text-success-strong">
+                Настройки сохранены
+              </p>
+            )}
+          </div>
+        </form>
+      </section>
+
+      <BlockerSettings />
+
+    </PageShell>
+  )
+}

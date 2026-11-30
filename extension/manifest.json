@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "Dayflow Focus Blocker",
+  "version": "0.1.0",
+  "description": "Блокирует отвлекающие домены во время фокус-сессии Dayflow. Управление — на сайте Dayflow.",
+  "minimum_chrome_version": "121",
+  "permissions": ["declarativeNetRequest", "storage", "alarms"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "scripts": ["background.js"],
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://localhost/*",
+        "https://localhost/*",
+        "http://127.0.0.1/*",
+        "https://127.0.0.1/*"
+      ],
+      "js": ["content-script.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["blocked.html"],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "dayflow-blocker@local.dayflow",
+      "strict_min_version": "121.0"
+    }
+  }
+}

@@ -1,0 +1,65 @@
+import logging
+from contextlib import asynccontextmanager
+from collections.abc import AsyncIterator
+
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+import app.models  # noqa: F401  (registers ORM models on Base.metadata)
+from app.core.config import settings
+from app.core.database import Base, SessionLocal, engine
+from app.routers import blocker, pomodoro, statistics, tasks
+from app.schemas.statistics import HealthOut
+from app.services import pomodoro_service
+
+API_PREFIX = "/api"
+logger = logging.getLogger("dayflow.api")
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    # Removed features (calendar, reminders, Trello) must not leave tables behind.
+    with engine.begin() as connection:
+        for table in ("reminders", "events", "trello_task_links", "trello_connections"):
+            connection.exec_driver_sql(f"DROP TABLE IF EXISTS {table}")
+
+    Base.metadata.create_all(bind=engine)
+    with SessionLocal() as db:
+        pomodoro_service.get_settings(db)
+    yield
+
+
+def create_app() -> FastAPI:
+    application = FastAPI(title=settings.app_name, version="0.1.0", lifespan=lifespan)
+
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origin_list,
+        allow_origin_regex=r"chrome-extension://.*",
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    @application.exception_handler(Exception)
+    async def unhandled_exception(request: Request, exc: Exception) -> JSONResponse:
+        logger.exception("Unhandled error on %s %s", request.method, request.url.path)
+        return JSONResponse(
+            status_code=500,
+            content={"detail": "Внутренняя ошибка сервера"},
+        )
+
+    @application.get(f"{API_PREFIX}/health", response_model=HealthOut, tags=["health"])
+    def health() -> HealthOut:
+        return HealthOut(status="ok")
+
+    application.include_router(tasks.router, prefix=API_PREFIX)
+    application.include_router(pomodoro.router, prefix=API_PREFIX)
+    application.include_router(statistics.router, prefix=API_PREFIX)
+    application.include_router(blocker.router, prefix=API_PREFIX)
+
+    return application
+
+
+app = create_app()

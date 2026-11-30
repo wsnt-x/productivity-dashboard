@@ -1,0 +1,110 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import '@fontsource-variable/geist';
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: 'Geist Variable', sans-serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --color-success: var(--success);
+  --color-success-strong: var(--success-strong);
+  --color-warning: var(--warning);
+  --color-warning-strong: var(--warning-strong);
+  --color-muted-strong: var(--muted-strong);
+  --color-destructive-strong: var(--destructive-strong);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: #f8f9fb;
+  --foreground: #20232a;
+  --card: #ffffff;
+  --card-foreground: #20232a;
+  --popover: #ffffff;
+  --popover-foreground: #20232a;
+  --primary: #5146e5;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f3f7;
+  --secondary-foreground: #20232a;
+  --muted: #f1f3f7;
+  /* Secondary text: #747b87 из ТЗ даёт 4.05:1 на фоне — чуть темнее для WCAG AA (4.6:1). */
+  --muted-foreground: #6b7280;
+  --accent: #efeefc;
+  --accent-foreground: #3b32c9;
+  --destructive: #dc4545;
+  --border: #e7e9ef;
+  --input: #e7e9ef;
+  --ring: #5146e5;
+  --success: #16a36a;
+  --warning: #e5a000;
+  /* Darker tones for small text on tinted backgrounds (WCAG AA). */
+  --success-strong: #0f7a4f;
+  --warning-strong: #8a5a00;
+  --destructive-strong: #b3261e;
+  --muted-strong: #5f6672;
+  --chart-1: #5146e5;
+  --chart-2: #16a36a;
+  --chart-3: #e5a000;
+  --chart-4: #dc4545;
+  --chart-5: #747b87;
+  --radius: 0.625rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #20232a;
+  --sidebar-primary: #5146e5;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f1f3f7;
+  --sidebar-accent-foreground: #20232a;
+  --sidebar-border: #e7e9ef;
+  --sidebar-ring: #5146e5;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+
+  html {
+    @apply font-sans;
+  }
+}

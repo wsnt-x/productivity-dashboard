@@ -1,0 +1,9 @@
+node_modules
+dist
+dist-ssr
+.env
+.env.*
+*.log
+.DS_Store
+
+public/dayflow-focus-blocker.zip

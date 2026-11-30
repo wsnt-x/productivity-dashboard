@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Сайт заблокирован — Dayflow</title>
+    <link rel="stylesheet" href="blocked.css" />
+  </head>
+  <body>
+    <main class="card">
+      <span class="badge">Dayflow · фокус</span>
+      <h1>Сайт заблокирован</h1>
+      <p class="lead">
+        <strong id="domain">Этот сайт</strong> входит в список отвлекающих. Вернитесь к
+        текущей задаче — блокировка снимется автоматически.
+      </p>
+
+      <section class="timer" aria-live="polite">
+        <p id="countdown-label" class="timer-label">До конца сессии</p>
+        <p id="countdown" class="countdown">--:--</p>
+      </section>
+
+      <div class="actions">
+        <a id="return-link" class="button" href="http://localhost:5173/">
+          Вернуться в Dayflow
+        </a>
+        <button id="back" class="button secondary" type="button">Назад</button>
+      </div>
+
+      <p class="hint">
+        Список доменов и длительность сессии настраиваются в Dayflow → Settings.
+        Расширение не имеет собственных настроек.
+      </p>
+    </main>
+    <script src="blocked.js"></script>
+  </body>
+</html>
