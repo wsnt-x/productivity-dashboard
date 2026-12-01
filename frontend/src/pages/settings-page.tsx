@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react'
 
 import { PageShell } from '@/components/common/page-shell'
 import { BlockerSettings } from '@/components/settings/blocker-settings'
+import { ThemeSettings } from '@/components/settings/theme-settings'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -129,8 +130,10 @@ export function SettingsPage() {
   return (
     <PageShell
       title="Settings"
-      description="Настройки Pomodoro и блокировки отвлекающих сайтов."
+      description="Оформление, настройки Pomodoro и блокировки отвлекающих сайтов."
     >
+      <ThemeSettings />
+
       <section
         aria-labelledby="pomodoro-settings-heading"
         className="rounded-xl border border-border bg-card p-5"

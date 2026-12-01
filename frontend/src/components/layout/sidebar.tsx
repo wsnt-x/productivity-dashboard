@@ -1,5 +1,6 @@
 import { Link, NavLink } from 'react-router-dom'
 
+import { AppLogo } from '@/components/common/app-logo'
 import { cn } from '@/lib/utils'
 import { NAV_ITEMS } from '@/lib/navigation'
 
@@ -39,7 +40,7 @@ export function SidebarBrand() {
       to="/"
       className="flex items-center gap-2.5 px-5 py-5 text-base font-semibold tracking-tight focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
     >
-      <img src="/dayflow.svg" alt="" className="size-7" aria-hidden="true" />
+      <AppLogo className="size-7" />
       Dayflow
     </Link>
   )

@@ -31,7 +31,7 @@ function collectFiles(directory, prefix = '') {
   const entries = []
 
   for (const name of readdirSync(directory).sort()) {
-    if (name === 'tests' || name === '.DS_Store') continue
+    if (name === 'tests' || name === '__MACOSX' || name.startsWith('.')) continue
     const absolute = path.join(directory, name)
     const relative = prefix ? `${prefix}/${name}` : name
     const stats = statSync(absolute)
@@ -120,6 +120,19 @@ function buildZip(files) {
 }
 
 const files = collectFiles(extensionRoot)
+
+if (!files.some((file) => file.name === 'manifest.json')) {
+  throw new Error('manifest.json must be at the root of the extension archive')
+}
+
+if (
+  files.some((file) =>
+    file.name.split('/').some((part) => part.startsWith('.') || part === '__MACOSX'),
+  )
+) {
+  throw new Error('Hidden files and __MACOSX entries are not allowed in the extension archive')
+}
+
 const archive = buildZip(files)
 
 mkdirSync(path.dirname(outputPath), { recursive: true })

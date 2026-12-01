@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, Navigate } from 'react-router-dom'
 
 import { AppLayout } from '@/app/layouts/app-layout'
 import { PageLoading } from '@/components/common/page-loading'
@@ -6,11 +6,20 @@ import { PageLoading } from '@/components/common/page-loading'
 export const router = createBrowserRouter([
   {
     path: '/',
+    HydrateFallback: PageLoading,
+    lazy: async () => ({ Component: (await import('@/pages/focus-page')).FocusPage }),
+  },
+  {
+    // Legacy link from the dashboard card and bookmarks.
+    path: '/focus',
+    element: <Navigate to="/" replace />,
+  },
+  {
     element: <AppLayout />,
     HydrateFallback: PageLoading,
     children: [
       {
-        index: true,
+        path: 'dashboard',
         lazy: async () => ({ Component: (await import('@/pages/dashboard-page')).DashboardPage }),
       },
       {
@@ -30,10 +39,5 @@ export const router = createBrowserRouter([
         lazy: async () => ({ Component: (await import('@/pages/not-found-page')).NotFoundPage }),
       },
     ],
-  },
-  {
-    path: '/focus',
-    HydrateFallback: PageLoading,
-    lazy: async () => ({ Component: (await import('@/pages/focus-page')).FocusPage }),
   },
 ])

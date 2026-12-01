@@ -8,6 +8,7 @@ type FocusPlanListProps = {
   onSelectTask: (taskId: string) => void
   onToggleTask: (taskId: string) => void
   className?: string
+  variant?: 'panel' | 'cards'
 }
 
 /** Checklist of the current focus block shown while the timer is running. */
@@ -17,7 +18,10 @@ export function FocusPlanList({
   onSelectTask,
   onToggleTask,
   className,
+  variant = 'panel',
 }: FocusPlanListProps) {
+  const isCards = variant === 'cards'
+
   if (tasks.length === 0) {
     return (
       <p
@@ -32,7 +36,14 @@ export function FocusPlanList({
   }
 
   return (
-    <ol className={cn('flex flex-col gap-0.5', className)}>
+    <ol
+      className={cn(
+        isCards
+          ? 'flex flex-wrap content-start justify-center gap-2 overflow-y-auto'
+          : 'flex flex-col gap-0.5',
+        className,
+      )}
+    >
       {tasks.map((task, index) => {
         const completed = task.status === 'completed'
         const current = task.id === currentTaskId && !completed
@@ -41,12 +52,18 @@ export function FocusPlanList({
           <li
             key={task.id}
             className={cn(
-              'flex items-start gap-2.5 rounded-lg border px-2.5 py-2 transition-colors',
-              current ? 'border-primary/35 bg-accent' : 'border-transparent hover:bg-muted',
+              'flex items-center gap-2.5 transition-colors',
+              isCards
+                ? 'w-full rounded-lg border px-3 py-2 sm:w-[calc(50%_-_0.25rem)]'
+                : 'rounded-lg border px-2.5 py-2',
+              current
+                ? 'border-primary/35 bg-accent'
+                : isCards
+                  ? 'border-border bg-card hover:bg-muted'
+                  : 'border-transparent hover:bg-muted',
             )}
           >
             <Checkbox
-              className="mt-0.5"
               checked={completed}
               onCheckedChange={() => onToggleTask(task.id)}
               aria-label={
@@ -58,20 +75,24 @@ export function FocusPlanList({
             <button
               type="button"
               disabled={completed}
+              title={task.title}
               onClick={() => onSelectTask(task.id)}
               aria-current={current ? 'step' : undefined}
               className={cn(
                 'min-w-0 flex-1 text-left text-sm break-words focus-visible:underline focus-visible:outline-none disabled:cursor-default',
+                isCards && 'line-clamp-2',
                 completed && 'text-muted-foreground line-through',
               )}
             >
-              <span className="mr-1.5 text-xs text-muted-foreground tabular-nums">
-                {index + 1}.
-              </span>
+              {!isCards && (
+                <span className="mr-1.5 text-xs text-muted-foreground tabular-nums">
+                  {index + 1}.
+                </span>
+              )}
               {task.title}
             </button>
             {current && (
-              <span className="mt-0.5 shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+              <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
                 Сейчас
               </span>
             )}

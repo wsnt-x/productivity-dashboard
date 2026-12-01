@@ -73,6 +73,7 @@ export function FocusPlanPicker({
             />
             <button
               type="button"
+              title={task.title}
               onClick={() => toggle(task.id)}
               className="min-w-0 flex-1 text-left text-sm break-words focus-visible:underline focus-visible:outline-none"
             >

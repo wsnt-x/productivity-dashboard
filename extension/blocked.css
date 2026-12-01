@@ -1,10 +1,66 @@
-:root {
+:root,
+:root[data-theme='dayflow'] {
+  color-scheme: light;
   --background: #f8f9fb;
   --surface: #ffffff;
   --text: #20232a;
   --muted: #6b7280;
   --accent: #5146e5;
+  --accent-hover: #443bc7;
   --border: #e7e9ef;
+  --button-text: #ffffff;
+  --badge-bg: #efeefc;
+  --badge-text: #3b32c9;
+  --secondary-hover: #f1f3f7;
+  --shadow: 0 18px 50px rgba(32, 35, 42, 0.08);
+}
+
+:root[data-theme='nord'] {
+  color-scheme: dark;
+  --background: #2e3440;
+  --surface: #3b4252;
+  --text: #eceff4;
+  --muted: #aab3c5;
+  --accent: #88c0d0;
+  --accent-hover: #9fd0dd;
+  --border: #434c5e;
+  --button-text: #2e3440;
+  --badge-bg: #434c5e;
+  --badge-text: #8fbcbb;
+  --secondary-hover: #434c5e;
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme='catppuccin'] {
+  color-scheme: dark;
+  --background: #1e1e2e;
+  --surface: #24273a;
+  --text: #cdd6f4;
+  --muted: #a6adc8;
+  --accent: #cba6f7;
+  --accent-hover: #d7b9f9;
+  --border: #313244;
+  --button-text: #1e1e2e;
+  --badge-bg: #313244;
+  --badge-text: #b4befe;
+  --secondary-hover: #313244;
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme='everforest'] {
+  color-scheme: dark;
+  --background: #2d353b;
+  --surface: #343f44;
+  --text: #d3c6aa;
+  --muted: #9da9a0;
+  --accent: #a7c080;
+  --accent-hover: #b6cd92;
+  --border: #3d484d;
+  --button-text: #232a2e;
+  --badge-bg: #3d484d;
+  --badge-text: #a7c080;
+  --secondary-hover: #3d484d;
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
 }
 
 * {
@@ -30,7 +86,7 @@ body {
   border: 1px solid var(--border);
   border-radius: 20px;
   background: var(--surface);
-  box-shadow: 0 18px 50px rgba(32, 35, 42, 0.08);
+  box-shadow: var(--shadow);
 }
 
 .badge {
@@ -38,8 +94,8 @@ body {
   margin-bottom: 14px;
   padding: 4px 12px;
   border-radius: 999px;
-  background: #efeefc;
-  color: #3b32c9;
+  background: var(--badge-bg);
+  color: var(--badge-text);
   font-size: 12px;
   font-weight: 600;
 }
@@ -98,7 +154,7 @@ h1 {
   border: 1px solid transparent;
   border-radius: 10px;
   background: var(--accent);
-  color: #ffffff;
+  color: var(--button-text);
   font: inherit;
   font-weight: 500;
   text-decoration: none;
@@ -106,7 +162,7 @@ h1 {
 }
 
 .button:hover {
-  background: #443bc7;
+  background: var(--accent-hover);
 }
 
 .button.secondary {
@@ -116,7 +172,7 @@ h1 {
 }
 
 .button.secondary:hover {
-  background: #f1f3f7;
+  background: var(--secondary-hover);
 }
 
 .hint {

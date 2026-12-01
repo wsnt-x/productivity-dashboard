@@ -32,12 +32,18 @@ export function PomodoroCard({ tasks }: PomodoroCardProps) {
   }
 
   function handleStart() {
-    if (timer.phase === 'focus' && timer.focusStreak === 0) {
-      startFocus(selectedDraft)
+    const plan =
+      selectedDraft.length > 0 ? selectedDraft : activeTasks.map((task) => task.id)
+
+    if (
+      timer.phase === 'focus' &&
+      (timer.focusStreak === 0 || timer.taskIds.length === 0)
+    ) {
+      startFocus(plan)
     } else {
       start()
     }
-    navigate('/focus')
+    navigate('/')
   }
 
   return (
@@ -81,10 +87,10 @@ export function PomodoroCard({ tasks }: PomodoroCardProps) {
               </Button>
             )}
             <Link
-              to="/focus"
+              to="/"
               className="inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-sm font-medium text-primary hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
             >
-              Открыть Focus
+              Открыть таймер
               <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
           </div>

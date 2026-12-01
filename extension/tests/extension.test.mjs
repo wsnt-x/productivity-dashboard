@@ -81,6 +81,7 @@ test('background normalizes domains and applies redirect rules', async () => {
     type: 'START_FOCUS',
     endTime,
     siteUrl: 'http://localhost:5173',
+    theme: 'nord',
     sites: [
       'https://www.YouTube.com/watch?v=1',
       'youtube.com',
@@ -92,17 +93,46 @@ test('background normalizes domains and applies redirect rules', async () => {
 
   assert.equal(response.ok, true)
   assert.deepEqual(JSON.parse(JSON.stringify(response.sites)), ['youtube.com', 'reddit.com'])
+  assert.equal(response.theme, 'nord')
   assert.equal(harness.storage.dayflowSession.endTime, endTime)
   assert.equal(harness.storage.dayflowSession.siteUrl, 'http://localhost:5173')
+  assert.equal(harness.storage.dayflowSession.theme, 'nord')
+  assert.equal(harness.storage.dayflowTheme, 'nord')
   assert.deepEqual(
     JSON.parse(JSON.stringify(harness.rules.map((rule) => rule.condition.urlFilter))),
     ['||youtube.com^', '||reddit.com^'],
   )
   assert.match(
     harness.rules[0].action.redirect.url,
-    /blocked\.html\?domain=youtube\.com$/,
+    /blocked\.html\?domain=youtube\.com&theme=nord$/,
   )
   assert.equal(harness.alarm.when, endTime)
+})
+
+test('background stores the theme and updates active redirect rules', async () => {
+  const harness = createBackgroundHarness()
+  await harness.settle()
+
+  const saved = await harness.send({ type: 'SET_THEME', theme: 'nord' })
+  assert.equal(saved.ok, true)
+  assert.equal(saved.theme, 'nord')
+  assert.equal(harness.storage.dayflowTheme, 'nord')
+
+  await harness.send({
+    type: 'START_FOCUS',
+    endTime: Date.now() + 60_000,
+    sites: ['youtube.com'],
+  })
+  assert.match(harness.rules[0].action.redirect.url, /theme=nord$/)
+
+  const changed = await harness.send({ type: 'SET_THEME', theme: 'catppuccin' })
+  assert.equal(changed.theme, 'catppuccin')
+  assert.equal(harness.storage.dayflowSession.theme, 'catppuccin')
+  assert.match(harness.rules[0].action.redirect.url, /theme=catppuccin$/)
+
+  const invalid = await harness.send({ type: 'SET_THEME', theme: 'unknown' })
+  assert.equal(invalid.theme, 'dayflow')
+  assert.equal(harness.storage.dayflowTheme, 'dayflow')
 })
 
 test('background stops blocking and clears the alarm', async () => {
@@ -198,6 +228,7 @@ test('content script bridges postMessage to the background script', async () => 
       endTime: 123,
       sites: ['youtube.com'],
       siteUrl: 'http://localhost:5173',
+      theme: 'everforest',
     },
   })
   await new Promise((resolve) => setImmediate(resolve))
@@ -207,4 +238,19 @@ test('content script bridges postMessage to the background script', async () => 
   assert.equal(ack.ok, true)
   assert.equal(backgroundMessage.type, 'START_FOCUS')
   assert.deepEqual(backgroundMessage.sites, ['youtube.com'])
+  assert.equal(backgroundMessage.theme, 'everforest')
+
+  await listener({
+    source: windowMock,
+    data: {
+      source: 'dayflow-web',
+      type: 'SET_THEME',
+      requestId: 'theme-1',
+      theme: 'nord',
+    },
+  })
+  await new Promise((resolve) => setImmediate(resolve))
+
+  assert.equal(backgroundMessage.type, 'SET_THEME')
+  assert.equal(backgroundMessage.theme, 'nord')
 })

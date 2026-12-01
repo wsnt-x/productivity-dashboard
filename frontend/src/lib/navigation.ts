@@ -14,9 +14,9 @@ export type NavItem = {
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { label: 'Dashboard', path: '/', icon: LayoutDashboard },
+  { label: 'Focus', path: '/', icon: Timer },
+  { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
   { label: 'Tasks', path: '/tasks', icon: ListTodo },
-  { label: 'Focus', path: '/focus', icon: Timer },
   { label: 'Statistics', path: '/statistics', icon: BarChart3 },
   { label: 'Settings', path: '/settings', icon: Settings },
 ]

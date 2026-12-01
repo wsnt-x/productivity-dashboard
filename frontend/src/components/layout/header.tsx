@@ -2,6 +2,7 @@ import { format } from 'date-fns'
 import { ru } from 'date-fns/locale'
 import { Menu } from 'lucide-react'
 
+import { AppLogo } from '@/components/common/app-logo'
 import { Button } from '@/components/ui/button'
 
 type HeaderProps = {
@@ -26,7 +27,7 @@ export function Header({ onOpenMenu }: HeaderProps) {
         >
           <Menu />
         </Button>
-        <img src="/dayflow.svg" alt="" className="size-6 lg:hidden" aria-hidden="true" />
+        <AppLogo className="size-6 lg:hidden" />
         <p className="truncate text-sm font-medium text-muted-foreground">
           {formatToday()}
         </p>

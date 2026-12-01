@@ -20,11 +20,16 @@ Firefox (временная установка):
 2. Нажмите «Load Temporary Add-on…» и выберите скачанный ZIP (или распакуйте его и выберите `manifest.json`).
 3. Перезагрузите вкладку Dayflow. Временное расширение работает до перезапуска Firefox.
 
-Firefox (постоянная установка):
+Firefox (постоянная установка, unlisted):
 
-1. Загрузите ZIP на [addons.mozilla.org/developers](https://addons.mozilla.org/developers/) как unlisted-дополнение («On your own») и получите подписанный `.xpi`.
-2. Либо подпишите через `web-ext sign --api-key … --api-secret …` (нужны AMO API credentials) и установите полученный `.xpi`.
-3. В обычном Firefox установка неподписанного расширения на постоянной основе заблокирована; временная установка — самый простой путь для личного использования.
+1. Соберите архив: `cd frontend && npm run extension:zip`. Внутри `manifest.json` уже есть `browser_specific_settings.gecko.id` (`dayflow-blocker@local.dayflow`), а сам манифест лежит в корне ZIP.
+2. Откройте [addons.mozilla.org/developers](https://addons.mozilla.org/developers/) → **Submit a New Add-on** → **On your own** (unlisted).
+3. Загрузите `frontend/public/dayflow-focus-blocker.zip` и дождитесь автоматической проверки и подписи — обычно это занимает несколько минут.
+4. Скачайте подписанный `.xpi` со страницы версии в AMO.
+5. Установите его в Firefox: `about:addons` → шестерёнка → **Install Add-on From File…** → выберите `.xpi`. Либо просто откройте `.xpi` в Firefox.
+6. Для обновления поднимите `version` в `extension/manifest.json`, снова соберите ZIP и загрузите новую версию в AMO. `gecko.id` менять нельзя — иначе Firefox будет считать это другим расширением.
+
+Альтернатива для автоматизации — `web-ext sign --api-key … --api-secret …` с AMO API credentials. В обычном Firefox неподписанное расширение на постоянной основе установить нельзя; временная установка через `about:debugging` работает до перезапуска браузера.
 
 ## Как это работает
 
@@ -44,6 +49,7 @@ background.js
 - После `endTime` правила снимаются даже если вкладка Dayflow закрыта или браузер перезапускался.
 - При паузе, сбросе или завершении фокуса сайт присылает `STOP_FOCUS`.
 - `blocked.html` показывает домен, обратный отсчёт и кнопку возврата в Dayflow.
+- Выбранная в Dayflow тема передаётся расширению через `SET_THEME`/`START_FOCUS`, сохраняется в `storage.local` и применяется на странице блокировки, включая Nord, Catppuccin и Everforest Pro.
 
 ## Ограничения и настройка под свой домен
 

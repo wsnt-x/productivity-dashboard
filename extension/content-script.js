@@ -2,7 +2,7 @@
   const api = globalThis.browser ?? globalThis.chrome
   const WEB_SOURCE = 'dayflow-web'
   const EXTENSION_SOURCE = 'dayflow-extension'
-  const ALLOWED = new Set(['PING', 'START_FOCUS', 'STOP_FOCUS'])
+  const ALLOWED = new Set(['PING', 'START_FOCUS', 'STOP_FOCUS', 'SET_THEME'])
 
   function sendToBackground(message) {
     const isFirefox = typeof globalThis.browser !== 'undefined' && globalThis.browser.runtime
@@ -56,6 +56,7 @@
         endTime: data.endTime,
         sites: data.sites,
         siteUrl: data.siteUrl,
+        theme: data.theme,
       })
       postToPage({
         type: 'ACK',
