@@ -48,6 +48,53 @@
     return `${api.runtime.getURL('blocked.html')}?domain=${encodeURIComponent(domain)}&theme=${encodeURIComponent(normalizeTheme(theme))}`
   }
 
+  function matchesDomain(hostname, domain) {
+    return hostname === domain || hostname.endsWith(`.${domain}`)
+  }
+
+  function tabHostname(value) {
+    try {
+      const url = new URL(value)
+      if (url.protocol !== 'http:' && url.protocol !== 'https:') return null
+      return url.hostname.toLowerCase().replace(/^www\./, '')
+    } catch {
+      return null
+    }
+  }
+
+  /**
+   * DNR rules only affect new navigations, so a distracting tab that is
+   * already open would stay usable until it reloads. Navigate matching tabs
+   * to the block page as soon as a blocking session starts.
+   */
+  async function blockOpenTabs(sites, theme) {
+    if (sites.length === 0 || !api.tabs?.query || !api.tabs?.update) return
+
+    let tabs = []
+    try {
+      tabs = await api.tabs.query({})
+    } catch {
+      return
+    }
+
+    await Promise.allSettled(
+      tabs.map(async (tab) => {
+        if (!tab.id || !tab.url) return
+        const hostname = tabHostname(tab.url)
+        if (!hostname) return
+
+        const domain = sites.find((site) => matchesDomain(hostname, site))
+        if (!domain) return
+
+        try {
+          await api.tabs.update(tab.id, { url: warningUrl(domain, theme) })
+        } catch {
+          // The tab may have been closed or navigated away.
+        }
+      }),
+    )
+  }
+
   async function readTheme() {
     const data = await api.storage.local.get(THEME_KEY)
     return normalizeTheme(data ? data[THEME_KEY] : null)
@@ -116,6 +163,7 @@
     await writeSession({ endTime, sites, siteUrl, theme, startedAt: Date.now() })
     await applyRules(sites, theme)
     await scheduleAlarm(endTime)
+    await blockOpenTabs(sites, theme)
 
     return { ok: true, endTime, sites, theme }
   }
@@ -149,8 +197,10 @@
     }
 
     const theme = session.theme !== undefined ? normalizeTheme(session.theme) : await readTheme()
-    await applyRules(normalizeSites(session.sites), theme)
+    const sites = normalizeSites(session.sites)
+    await applyRules(sites, theme)
     await scheduleAlarm(session.endTime)
+    await blockOpenTabs(sites, theme)
   }
 
   async function handleMessage(message) {

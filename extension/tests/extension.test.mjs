@@ -13,11 +13,19 @@ function createBackgroundHarness() {
   let messageHandler = null
   let alarmHandler = null
   const applied = []
+  const updatedTabs = []
+  const tabs = [
+    { id: 1, url: 'https://www.youtube.com/watch?v=1' },
+    { id: 2, url: 'https://example.com/' },
+    { id: 3, url: 'https://m.youtube.com/feed' },
+    { id: 4, url: 'chrome://extensions/' },
+    { id: 5, url: 'http://localhost:5173/' },
+  ]
 
   const chrome = {
     runtime: {
       getURL: (path) => `chrome-extension://test/${path}`,
-      getManifest: () => ({ version: '0.1.0' }),
+      getManifest: () => ({ version: '0.1.2' }),
       onMessage: { addListener: (handler) => (messageHandler = handler) },
       onInstalled: { addListener: () => {} },
       onStartup: { addListener: () => {} },
@@ -46,9 +54,23 @@ function createBackgroundHarness() {
       },
       onAlarm: { addListener: (handler) => (alarmHandler = handler) },
     },
+    tabs: {
+      query: async () => tabs,
+      update: async (id, props) => {
+        updatedTabs.push({ id, ...props })
+        return { id, ...props }
+      },
+    },
   }
 
-  const context = vm.createContext({ chrome, console, Date, encodeURIComponent, Set })
+  const context = vm.createContext({
+    chrome,
+    console,
+    Date,
+    URL,
+    encodeURIComponent,
+    Set,
+  })
   vm.runInContext(backgroundSource, context)
 
   const send = (message) =>
@@ -66,6 +88,9 @@ function createBackgroundHarness() {
     },
     get alarm() {
       return alarm
+    },
+    get updatedTabs() {
+      return updatedTabs
     },
     triggerAlarm: async (name) => alarmHandler({ name }),
     settle: () => new Promise((resolve) => setImmediate(resolve)),
@@ -208,6 +233,29 @@ test('background keeps blocking when a new phase extends the session', async () 
   await harness.triggerAlarm('dayflow-end')
   await harness.settle()
   assert.equal(harness.rules.length, 0)
+})
+
+test('background blocks distracting tabs that are already open', async () => {
+  const harness = createBackgroundHarness()
+  await harness.settle()
+
+  await harness.send({
+    type: 'START_FOCUS',
+    endTime: Date.now() + 60_000,
+    sites: ['youtube.com'],
+    theme: 'nord',
+  })
+
+  assert.deepEqual(
+    harness.updatedTabs.map((tab) => tab.id),
+    [1, 3],
+  )
+  for (const tab of harness.updatedTabs) {
+    assert.equal(
+      tab.url,
+      'chrome-extension://test/blocked.html?domain=youtube.com&theme=nord',
+    )
+  }
 })
 
 test('content script bridges postMessage to the background script', async () => {
