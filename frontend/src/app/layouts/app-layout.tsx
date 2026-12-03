@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Outlet } from 'react-router-dom'
 
 import { ApiErrorToasts } from '@/components/common/api-error-toasts'
@@ -8,6 +8,10 @@ import { MobileSidebar } from '@/components/layout/mobile-sidebar'
 import { Sidebar } from '@/components/layout/sidebar'
 import { fetchHealth } from '@/lib/api'
 import { HEALTH_QUERY_KEY } from '@/lib/query-keys'
+
+const DevTesterMenu = import.meta.env.DEV
+  ? lazy(() => import('@/components/DevTesterMenu'))
+  : null
 
 export function AppLayout() {
   const [isMobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -40,6 +44,11 @@ export function AppLayout() {
         </main>
       </div>
 
+      {DevTesterMenu && (
+        <Suspense fallback={null}>
+          <DevTesterMenu />
+        </Suspense>
+      )}
       <ApiErrorToasts />
     </div>
   )

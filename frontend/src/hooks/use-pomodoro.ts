@@ -5,10 +5,13 @@ import type {
   PomodoroSettings,
   PomodoroTimerState,
 } from '@/lib/pomodoro'
+import type { PomodoroPreferences } from '@/lib/pomodoro-preferences'
 
 export type PomodoroContextValue = {
   settings: PomodoroSettings
   updateSettings: (next: PomodoroSettings) => Promise<void>
+  preferences: PomodoroPreferences
+  updatePreferences: (patch: Partial<PomodoroPreferences>) => void
   timer: PomodoroTimerState
   remainingMs: number
   progress: number

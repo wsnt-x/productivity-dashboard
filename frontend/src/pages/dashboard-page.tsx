@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom'
 
 import { PageShell } from '@/components/common/page-shell'
 import { StatCard } from '@/components/common/stat-card'
-import { PomodoroCard } from '@/components/pomodoro/pomodoro-card'
 import { DeleteTaskDialog } from '@/components/tasks/delete-task-dialog'
 import { TaskFormDialog } from '@/components/tasks/task-form-dialog'
 import { TaskList } from '@/components/tasks/task-list'
@@ -80,8 +79,6 @@ export function DashboardPage() {
         />
         <StatCard label="Активные" value={overview.active.length} icon={ListChecks} />
       </div>
-
-      <PomodoroCard tasks={tasks} />
 
       {overview.overdue.length > 0 && (
         <section className="flex flex-col gap-3" aria-labelledby="overdue-heading">

@@ -1,4 +1,5 @@
 from enum import Enum
+from typing import Literal
 
 from pydantic import Field, model_validator
 
@@ -57,3 +58,30 @@ class PomodoroSessionOut(ApiModel):
     duration: int
     planned_duration: int
     status: SessionStatus
+
+
+PomodoroLiveStatus = Literal["idle", "work", "break"]
+
+
+class PomodoroLiveStateUpdate(ApiModel):
+    """Live timer snapshot pushed by the Dayflow web app."""
+
+    is_active: bool = False
+    status: PomodoroLiveStatus = "idle"
+    ends_at: UtcDatetime | None = None
+    remaining_seconds: int = Field(default=0, ge=0)
+
+
+class PomodoroLiveStateOut(ApiModel):
+    is_active: bool
+    time_left: int
+    status: PomodoroLiveStatus
+    is_paused: bool = False
+
+
+class PomodoroControlIn(ApiModel):
+    action: Literal["pause", "resume", "stop"]
+
+
+class PomodoroControlOut(ApiModel):
+    command: Literal["pause", "resume", "stop"] | None = None

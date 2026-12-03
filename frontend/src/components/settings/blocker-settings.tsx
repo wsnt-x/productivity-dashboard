@@ -60,7 +60,7 @@ export function BlockerSettings() {
         </h2>
         <p className="text-sm text-muted-foreground">
           Сайты из списка блокируются расширением-компаньоном, пока включён режим
-          блокировки или идёт фокус-сессия.
+          блокировки или идёт рабочая сессия Pomodoro.
         </p>
       </div>
 
@@ -94,11 +94,12 @@ export function BlockerSettings() {
           checked={state?.blockOnFocus ?? false}
           disabled={!state || updateSettings.isPending}
           onCheckedChange={(checked) => updateSettings.mutate(checked)}
-          aria-label="Блокировать сайты в Focus Mode"
+          aria-label="Блокировать сайты во время работы"
         />
         <span>
-          Блокировать автоматически в Focus Mode
+          Блокировать автоматически во время работы
           <span className="block text-xs text-muted-foreground">
+            На перерыве блокировка снимается, а после возврата к работе включается снова.
             Ручная блокировка не прерывается запуском или завершением таймера.
           </span>
         </span>

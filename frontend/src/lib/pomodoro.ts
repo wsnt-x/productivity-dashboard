@@ -146,6 +146,7 @@ type PhaseResult = {
 export function completePhase(
   timer: PomodoroTimerState,
   settings: PomodoroSettings,
+  autoStartNextPhase = true,
 ): PhaseResult {
   const plannedMs = phaseDurationMs(timer.phase, settings)
   const endedAt = timer.endsAt ?? timer.startedAt ?? Date.now()
@@ -160,11 +161,11 @@ export function completePhase(
       session,
       timer: {
         phase,
-        status: 'running',
-        endsAt: endedAt + duration,
+        status: autoStartNextPhase ? 'running' : 'idle',
+        endsAt: autoStartNextPhase ? endedAt + duration : null,
         remainingMs: duration,
         durationMs: duration,
-        startedAt: endedAt,
+        startedAt: autoStartNextPhase ? endedAt : null,
         taskIds: timer.taskIds,
         taskIndex: nextTaskIndex(timer),
         focusStreak,
@@ -179,11 +180,11 @@ export function completePhase(
     session,
     timer: {
       phase: 'focus',
-      status: 'idle',
-      endsAt: null,
+      status: autoStartNextPhase ? 'running' : 'idle',
+      endsAt: autoStartNextPhase ? endedAt + duration : null,
       remainingMs: duration,
       durationMs: duration,
-      startedAt: null,
+      startedAt: autoStartNextPhase ? endedAt : null,
       taskIds: blockFinished ? [] : timer.taskIds,
       taskIndex: blockFinished ? 0 : timer.taskIndex,
       focusStreak: blockFinished ? 0 : timer.focusStreak,
@@ -246,6 +247,7 @@ export function recoverTimer(
   stored: PomodoroTimerState | null,
   settings: PomodoroSettings,
   now = Date.now(),
+  autoStartNextPhase = true,
 ): { timer: PomodoroTimerState; sessions: PomodoroSession[] } {
   if (!stored) return { timer: initialTimer(settings), sessions: [] }
 
@@ -254,7 +256,7 @@ export function recoverTimer(
   let guard = 0
 
   while (timer.status === 'running' && timer.endsAt !== null && timer.endsAt <= now && guard < 5) {
-    const result = completePhase(timer, settings)
+    const result = completePhase(timer, settings, autoStartNextPhase)
     sessions.push(result.session)
     timer = result.timer
     guard += 1

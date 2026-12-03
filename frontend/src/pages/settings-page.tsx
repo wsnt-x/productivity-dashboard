@@ -15,6 +15,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { usePomodoro } from '@/hooks/use-pomodoro'
@@ -44,7 +45,14 @@ function parseNumber(value: string, min: number, max: number): number | null {
 }
 
 export function SettingsPage() {
-  const { settings, updateSettings, timer, clearSessions } = usePomodoro()
+  const {
+    settings,
+    updateSettings,
+    preferences,
+    updatePreferences,
+    timer,
+    clearSessions,
+  } = usePomodoro()
   const [form, setForm] = useState<SettingsForm>(() => toForm(settings))
   const [error, setError] = useState<string | null>(null)
   const [isSaved, setSaved] = useState(false)
@@ -234,6 +242,40 @@ export function SettingsPage() {
             )}
           </div>
         </form>
+
+        <div className="mt-5 flex flex-col gap-3 border-t border-border pt-4">
+          <label htmlFor="auto-start-phases" className="flex items-start gap-2 text-sm">
+            <Checkbox
+              id="auto-start-phases"
+              className="mt-0.5"
+              checked={preferences.autoStartNextPhase}
+              onCheckedChange={(checked) =>
+                updatePreferences({ autoStartNextPhase: checked })
+              }
+            />
+            <span>
+              Автоматически запускать следующий интервал
+              <span className="block text-xs text-muted-foreground">
+                После работы сразу начнётся перерыв, после перерыва — новая рабочая сессия.
+              </span>
+            </span>
+          </label>
+
+          <label htmlFor="pomodoro-sound" className="flex items-start gap-2 text-sm">
+            <Checkbox
+              id="pomodoro-sound"
+              className="mt-0.5"
+              checked={preferences.soundEnabled}
+              onCheckedChange={(checked) => updatePreferences({ soundEnabled: checked })}
+            />
+            <span>
+              Звуковой сигнал по окончании интервала
+              <span className="block text-xs text-muted-foreground">
+                Короткий встроенный сигнал браузера, без внешних аудиофайлов.
+              </span>
+            </span>
+          </label>
+        </div>
       </section>
 
       <BlockerSettings />

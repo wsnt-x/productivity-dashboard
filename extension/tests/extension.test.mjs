@@ -5,8 +5,9 @@ import vm from 'node:vm'
 
 const backgroundSource = readFileSync(new URL('../background.js', import.meta.url), 'utf8')
 const contentSource = readFileSync(new URL('../content-script.js', import.meta.url), 'utf8')
+const manifest = JSON.parse(readFileSync(new URL('../manifest.json', import.meta.url), 'utf8'))
 
-function createBackgroundHarness() {
+function createBackgroundHarness({ fetchImpl } = {}) {
   const storage = {}
   let rules = []
   let alarm = null
@@ -48,7 +49,14 @@ function createBackgroundHarness() {
     },
   }
 
-  const context = vm.createContext({ chrome, console, Date, encodeURIComponent, Set })
+  const context = vm.createContext({
+    chrome,
+    console,
+    Date,
+    encodeURIComponent,
+    Set,
+    fetch: fetchImpl,
+  })
   vm.runInContext(backgroundSource, context)
 
   const send = (message) =>
@@ -175,6 +183,61 @@ test('background rejects expired sessions and clears rules on alarm', async () =
   await harness.triggerAlarm('dayflow-end')
   await harness.settle()
   assert.equal(harness.rules.length, 0)
+})
+
+test('manifest injects the floating timer on all sites', () => {
+  const scripts = manifest.content_scripts.flatMap((entry) => entry.js)
+  assert.ok(scripts.includes('content-script.js'))
+  assert.ok(scripts.includes('pomodoro-widget.js'))
+
+  const widgetEntry = manifest.content_scripts.find((entry) =>
+    entry.js.includes('pomodoro-widget.js'),
+  )
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(widgetEntry.matches)),
+    ['<all_urls>'],
+  )
+  assert.equal(widgetEntry.all_frames, false)
+})
+
+test('background proxies live pomodoro state and controls', async () => {
+  const calls = []
+  const harness = createBackgroundHarness({
+    fetchImpl: async (url, init = {}) => {
+      calls.push({ url, init })
+      if (url.endsWith('/state')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            is_active: true,
+            time_left: 1500,
+            status: 'work',
+            is_paused: false,
+          }),
+        }
+      }
+      if (url.endsWith('/control')) {
+        return { ok: true, status: 204, json: async () => null }
+      }
+      throw new Error(`Unexpected URL: ${url}`)
+    },
+  })
+  await harness.settle()
+
+  const state = await harness.send({ type: 'GET_POMODORO_STATE' })
+  assert.equal(state.ok, true)
+  assert.equal(state.state.time_left, 1500)
+  assert.equal(calls[0].url, 'http://127.0.0.1:8000/api/pomodoro/state')
+
+  const control = await harness.send({ type: 'POMODORO_CONTROL', action: 'pause' })
+  assert.equal(control.ok, true)
+  assert.equal(calls[1].url, 'http://127.0.0.1:8000/api/pomodoro/control')
+  assert.equal(calls[1].init.method, 'POST')
+  assert.equal(JSON.parse(calls[1].init.body).action, 'pause')
+
+  const invalid = await harness.send({ type: 'POMODORO_CONTROL', action: 'explode' })
+  assert.equal(invalid.ok, false)
 })
 
 test('content script bridges postMessage to the background script', async () => {
