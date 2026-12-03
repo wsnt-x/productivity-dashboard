@@ -175,41 +175,6 @@ export async function savePomodoroSession(session: PomodoroSession): Promise<Pom
   )
 }
 
-export type PomodoroLiveStatus = 'idle' | 'work' | 'break'
-export type PomodoroControlCommand = 'pause' | 'resume' | 'stop'
-
-type ApiPomodoroLiveState = {
-  is_active: boolean
-  time_left: number
-  status: PomodoroLiveStatus
-  is_paused: boolean
-}
-
-export function syncPomodoroLiveState(state: {
-  isActive: boolean
-  status: PomodoroLiveStatus
-  endsAt: string | null
-  remainingSeconds: number
-}): Promise<ApiPomodoroLiveState> {
-  return request<ApiPomodoroLiveState>(
-    '/pomodoro/state',
-    {
-      method: 'PUT',
-      body: JSON.stringify(state),
-    },
-    false,
-  )
-}
-
-export async function fetchPomodoroControl(): Promise<PomodoroControlCommand | null> {
-  const response = await request<{ command: PomodoroControlCommand | null }>(
-    '/pomodoro/control',
-    undefined,
-    false,
-  )
-  return response.command
-}
-
 export type StatisticsReset = { deletedSessions: number }
 
 export function resetStatistics(): Promise<StatisticsReset> {
