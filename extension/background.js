@@ -5,6 +5,7 @@
   const ALARM_NAME = 'dayflow-end'
   const DOMAIN_RE = /^(?!-)(?:[a-z0-9-]{1,63}\.)+[a-z]{2,}$/
   const DEFAULT_SITE_URL = 'http://localhost:5173'
+  const POMODORO_API = 'http://127.0.0.1:8000/api/pomodoro'
   const THEMES = new Set(['dayflow', 'nord', 'catppuccin', 'everforest'])
   const DEFAULT_THEME = 'dayflow'
 
@@ -153,6 +154,45 @@
     await scheduleAlarm(session.endTime)
   }
 
+  async function requestPomodoro(path, init) {
+    const response = await fetch(`${POMODORO_API}${path}`, {
+      ...init,
+      cache: 'no-store',
+      headers: {
+        'Content-Type': 'application/json',
+        ...init?.headers,
+      },
+    })
+
+    if (!response.ok) throw new Error(`Pomodoro API ${response.status}`)
+    if (response.status === 204) return null
+    return response.json()
+  }
+
+  async function getPomodoroState() {
+    try {
+      return { ok: true, state: await requestPomodoro('/state') }
+    } catch (error) {
+      return { ok: false, error: String(error) }
+    }
+  }
+
+  async function controlPomodoro(action) {
+    if (!['pause', 'resume', 'stop'].includes(action)) {
+      return { ok: false, error: 'Некорректная команда таймера' }
+    }
+
+    try {
+      await requestPomodoro('/control', {
+        method: 'POST',
+        body: JSON.stringify({ action }),
+      })
+      return { ok: true }
+    } catch (error) {
+      return { ok: false, error: String(error) }
+    }
+  }
+
   async function handleMessage(message) {
     switch (message.type) {
       case 'PING':
@@ -163,6 +203,10 @@
         return stopFocus()
       case 'SET_THEME':
         return setTheme(message.theme)
+      case 'GET_POMODORO_STATE':
+        return getPomodoroState()
+      case 'POMODORO_CONTROL':
+        return controlPomodoro(message.action)
       default:
         return { ok: false, error: 'Неизвестная команда' }
     }
@@ -171,7 +215,14 @@
   api.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (
       !message ||
-      !['PING', 'START_FOCUS', 'STOP_FOCUS', 'SET_THEME'].includes(message.type)
+      ![
+        'PING',
+        'START_FOCUS',
+        'STOP_FOCUS',
+        'SET_THEME',
+        'GET_POMODORO_STATE',
+        'POMODORO_CONTROL',
+      ].includes(message.type)
     ) {
       return false
     }

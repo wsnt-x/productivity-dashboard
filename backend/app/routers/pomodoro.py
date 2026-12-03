@@ -3,12 +3,16 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.schemas.pomodoro import (
+    PomodoroControlIn,
+    PomodoroControlOut,
+    PomodoroLiveStateOut,
+    PomodoroLiveStateUpdate,
     PomodoroSessionCreate,
     PomodoroSessionOut,
     PomodoroSettingsOut,
     PomodoroSettingsUpdate,
 )
-from app.services import pomodoro_service
+from app.services import pomodoro_live_service, pomodoro_service
 
 router = APIRouter(prefix="/pomodoro", tags=["pomodoro"])
 
@@ -23,6 +27,31 @@ def update_settings(
     payload: PomodoroSettingsUpdate, db: Session = Depends(get_db)
 ) -> PomodoroSettingsOut:
     return pomodoro_service.update_settings(db, payload)
+
+
+@router.put(
+    "/state", response_model=PomodoroLiveStateOut, response_model_by_alias=False
+)
+def update_live_state(payload: PomodoroLiveStateUpdate) -> PomodoroLiveStateOut:
+    return pomodoro_live_service.update_state(payload)
+
+
+@router.get(
+    "/state", response_model=PomodoroLiveStateOut, response_model_by_alias=False
+)
+def get_live_state() -> PomodoroLiveStateOut:
+    return pomodoro_live_service.get_state()
+
+
+@router.post("/control", response_model=PomodoroControlOut)
+def queue_control(payload: PomodoroControlIn) -> PomodoroControlOut:
+    pomodoro_live_service.queue_command(payload.action)
+    return PomodoroControlOut(command=payload.action)
+
+
+@router.get("/control", response_model=PomodoroControlOut)
+def take_control() -> PomodoroControlOut:
+    return PomodoroControlOut(command=pomodoro_live_service.take_command())
 
 
 @router.get("/sessions", response_model=list[PomodoroSessionOut])
