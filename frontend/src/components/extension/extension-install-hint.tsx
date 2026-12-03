@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 import { cn } from '@/lib/utils'
 import { Button, buttonVariants } from '@/components/ui/button'
 
@@ -7,13 +9,36 @@ const CHROME_DOCS =
   'https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked'
 const FIREFOX_DOCS =
   'https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/'
+const HIDE_BANNER_KEY = 'hide_extension_banner'
+
+function bannerIsHidden() {
+  if (typeof window === 'undefined') return false
+
+  try {
+    return window.localStorage.getItem(HIDE_BANNER_KEY) === 'true'
+  } catch {
+    return false
+  }
+}
 
 type ExtensionInstallHintProps = {
   compact?: boolean
 }
 
 export function ExtensionInstallHint({ compact = false }: ExtensionInstallHintProps) {
+  const [isHidden, setHidden] = useState(bannerIsHidden)
   const { status, recheck } = useExtensionStatus()
+
+  function hideBanner() {
+    try {
+      window.localStorage.setItem(HIDE_BANNER_KEY, 'true')
+    } catch {
+      // The banner can still be dismissed for this session.
+    }
+    setHidden(true)
+  }
+
+  if (isHidden) return null
 
   if (status === 'checking') {
     return compact ? null : (
@@ -78,6 +103,9 @@ export function ExtensionInstallHint({ compact = false }: ExtensionInstallHintPr
         </a>
         <Button variant="ghost" size={compact ? 'xs' : 'sm'} onClick={recheck}>
           Проверить снова
+        </Button>
+        <Button variant="ghost" size={compact ? 'xs' : 'sm'} onClick={hideBanner}>
+          Скрыть
         </Button>
       </div>
     </div>
