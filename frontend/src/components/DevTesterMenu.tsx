@@ -4,6 +4,7 @@ import {
   Coffee,
   FlaskConical,
   ListPlus,
+  Play,
   Upload,
   Volume2,
 } from 'lucide-react'
@@ -63,6 +64,11 @@ export function DevTesterMenu() {
     navigate('/tasks')
   }
 
+  function testTaskDuringSession() {
+    if (timer.status === 'idle') start()
+    testCreateTask()
+  }
+
   return (
     <div className="fixed bottom-4 left-4 z-50 flex flex-col items-start gap-2 print:hidden">
       {isOpen && (
@@ -100,6 +106,15 @@ export function DevTesterMenu() {
           >
             <ListPlus />
             Тест: Создать задачу
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="justify-start"
+            onClick={testTaskDuringSession}
+          >
+            <Play />
+            Тест: Задача в сессии
           </Button>
         </div>
       )}

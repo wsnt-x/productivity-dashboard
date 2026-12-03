@@ -49,7 +49,13 @@ export function useFocusBlocking() {
       return
     }
 
-    if (lastActivated.current === null) return
+    // Also covers a reload during pause/break: the backend may still report an
+    // active focus-driven blocker even though this component lost its ref.
+    const focusBlockerIsActive = state.blocking && state.source === 'focus'
+    if (!focusBlockerIsActive) {
+      lastActivated.current = null
+      return
+    }
 
     lastActivated.current = null
     void deactivateBlocker('focus')

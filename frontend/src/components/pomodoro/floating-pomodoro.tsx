@@ -12,7 +12,7 @@ const CARD_WIDTH = 240
 const CARD_ESTIMATED_HEIGHT = 76
 const VIEWPORT_MARGIN = 16
 const BOTTOM_OFFSET = 96
-const TIMER_PATHS = new Set(['/', '/focus'])
+const TIMER_PATHS = new Set(['/', '/focus', '/pomodoro'])
 
 type WidgetPosition = {
   x: number
@@ -78,8 +78,10 @@ export function FloatingPomodoro() {
   const location = useLocation()
   const [initialPosition, setInitialPosition] = useState(getInitialPosition)
   const { timer, remainingMs, pause, resume, reset } = usePomodoro()
+  const isTimerPage =
+    TIMER_PATHS.has(location.pathname) || location.pathname.startsWith('/focus/')
 
-  if (TIMER_PATHS.has(location.pathname)) return null
+  if (isTimerPage) return null
   if (timer.status === 'idle') return null
 
   const isRunning = timer.status === 'running'
