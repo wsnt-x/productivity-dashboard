@@ -224,12 +224,16 @@ export function FocusPage() {
             {pipSupported && (
               <Button
                 variant="outline"
-                className="h-10"
+                size="icon-lg"
+                className={cn('size-10', pipActive && 'text-primary')}
                 onClick={() => void openMiniTimer()}
+                aria-label={
+                  pipActive ? 'Перейти к плавающему таймеру' : 'Открыть плавающий таймер'
+                }
                 aria-pressed={pipActive}
+                title={pipActive ? 'Перейти к плавающему таймеру' : 'Плавающий таймер'}
               >
                 <PictureInPicture2 />
-                {pipActive ? 'Плавающий таймер открыт' : 'Открыть плавающий таймер'}
               </Button>
             )}
 
