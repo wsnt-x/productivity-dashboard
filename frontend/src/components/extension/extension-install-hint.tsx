@@ -48,9 +48,18 @@ export function ExtensionInstallHint({ compact = false }: ExtensionInstallHintPr
 
   if (status === 'installed') {
     return compact ? null : (
-      <p className="text-xs font-medium text-success-strong">
-        Расширение-компаньон подключено — сайты блокируются во время сессии.
-      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="text-xs font-medium text-success-strong">
+          Расширение-компаньон подключено — сайты блокируются во время сессии.
+        </p>
+        <a
+          href="/api/extension/download"
+          download="dayflow-focus-blocker.zip"
+          className={buttonVariants({ variant: 'outline', size: 'xs' })}
+        >
+          Скачать ZIP
+        </a>
+      </div>
     )
   }
 
