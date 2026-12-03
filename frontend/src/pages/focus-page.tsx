@@ -7,7 +7,7 @@ import {
   RotateCcw,
   SkipForward,
 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { ExtensionInstallHint } from '@/components/extension/extension-install-hint'
@@ -19,6 +19,10 @@ import { usePomodoro } from '@/hooks/use-pomodoro'
 import { useTasks } from '@/hooks/use-tasks'
 import { currentTaskId, formatClock } from '@/lib/pomodoro'
 import { cn } from '@/lib/utils'
+
+const DevTesterMenu = import.meta.env.DEV
+  ? lazy(() => import('@/components/DevTesterMenu'))
+  : null
 
 export function FocusPage() {
   const {
@@ -50,9 +54,16 @@ export function FocusPage() {
   const selectedDraft = timer.taskIds.filter((taskId) =>
     activeTasks.some((task) => task.id === taskId),
   )
+  const plannedTaskIds = new Set(planTasks.map((task) => task.id))
+  // Tasks created while a block is running are not in the original plan yet,
+  // so append them to the visible list instead of hiding them until next block.
+  const unplannedActiveTasks = activeTasks.filter(
+    (task) => !plannedTaskIds.has(task.id),
+  )
   // While a block has a plan, keep completed tasks visible so they can be
   // struck through. Before the first start the block mirrors active tasks.
-  const visibleTasks = timer.taskIds.length > 0 ? planTasks : activeTasks
+  const visibleTasks =
+    timer.taskIds.length > 0 ? [...planTasks, ...unplannedActiveTasks] : activeTasks
 
   useEffect(() => {
     function handleFullscreenChange() {
@@ -269,6 +280,12 @@ export function FocusPage() {
           </div>
         </div>
       </main>
+
+      {DevTesterMenu && (
+        <Suspense fallback={null}>
+          <DevTesterMenu />
+        </Suspense>
+      )}
     </div>
   )
 }

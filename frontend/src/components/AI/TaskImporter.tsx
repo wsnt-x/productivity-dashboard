@@ -80,7 +80,10 @@ export function TaskImporter() {
   }
 
   return (
-    <section className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4">
+    <section
+      id="task-importer"
+      className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4"
+    >
       <div className="flex flex-col gap-1">
         <h2 className="text-base font-semibold text-foreground">Импорт задач с «Решу ЕГЭ»</h2>
         <p className="text-xs text-muted-foreground">

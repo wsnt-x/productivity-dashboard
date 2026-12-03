@@ -22,7 +22,13 @@ import {
   type PomodoroSettings,
   type PomodoroTimerState,
 } from '@/lib/pomodoro'
+import {
+  loadPomodoroPreferences,
+  savePomodoroPreferences,
+  type PomodoroPreferences,
+} from '@/lib/pomodoro-preferences'
 import { loadTimer, saveTimer } from '@/lib/pomodoro-storage'
+import { playPomodoroChime, primePomodoroSound } from '@/lib/pomodoro-sound'
 import {
   POMODORO_SESSIONS_QUERY_KEY,
   POMODORO_SETTINGS_QUERY_KEY,
@@ -84,7 +90,16 @@ function PomodoroStateProvider({
 }: PomodoroStateProviderProps) {
   const queryClient = useQueryClient()
   const [settings, setSettings] = useState<PomodoroSettings>(initialSettings)
-  const [recovered] = useState(() => recoverTimer(loadTimer(), initialSettings))
+  const [preferences, setPreferences] = useState<PomodoroPreferences>(loadPomodoroPreferences)
+  const [recovered] = useState(() => {
+    const initialPreferences = loadPomodoroPreferences()
+    return recoverTimer(
+      loadTimer(),
+      initialSettings,
+      Date.now(),
+      initialPreferences.autoStartNextPhase,
+    )
+  })
   const [timer, setTimer] = useState<PomodoroTimerState>(recovered.timer)
   const [sessions, setSessions] = useState<PomodoroSession[]>(() =>
     mergeSessions(initialSessions, recovered.sessions),
@@ -137,7 +152,7 @@ function PomodoroStateProvider({
       setNow(current)
       if (current < endsAt) return
 
-      const result = completePhase(timer, settings)
+      const result = completePhase(timer, settings, preferences.autoStartNextPhase)
       setTimer(result.timer)
       setSessions((currentSessions) =>
         currentSessions.some((session) => session.id === result.session.id)
@@ -145,12 +160,15 @@ function PomodoroStateProvider({
           : [...currentSessions, result.session],
       )
       void persistSession(result.session)
+      if (preferences.soundEnabled) {
+        playPomodoroChime(result.session.sessionType === 'focus' ? 'focus' : 'break')
+      }
     }
 
     tick()
     const intervalId = window.setInterval(tick, 500)
     return () => window.clearInterval(intervalId)
-  }, [timer, settings, persistSession])
+  }, [timer, settings, preferences, persistSession])
 
   const remainingMs =
     timer.status === 'running' && timer.endsAt !== null
@@ -172,6 +190,7 @@ function PomodoroStateProvider({
   }, [timer.status, timer.phase, timer.remainingMs, remainingMs])
 
   const start = useCallback(() => {
+    primePomodoroSound()
     setTimer((current) => {
       if (current.status !== 'idle') return current
 
@@ -204,6 +223,7 @@ function PomodoroStateProvider({
   }, [])
 
   const resume = useCallback(() => {
+    primePomodoroSound()
     setTimer((current) => {
       if (current.status !== 'paused') return current
 
@@ -270,13 +290,21 @@ function PomodoroStateProvider({
   const selectPlanTask = useCallback((taskId: string) => {
     setTimer((current) => {
       const index = current.taskIds.indexOf(taskId)
-      if (index === -1) return current
-      return { ...current, taskIndex: index }
+      if (index !== -1) return { ...current, taskIndex: index }
+
+      // Tasks created while a block is running can be added to the end of the
+      // plan without interrupting the current interval.
+      return {
+        ...current,
+        taskIds: [...current.taskIds, taskId],
+        taskIndex: current.taskIds.length,
+      }
     })
   }, [])
 
   const startFocus = useCallback(
     (taskIds: string[]) => {
+      primePomodoroSound()
       const nowMs = Date.now()
       const duration = phaseDurationMs('focus', settings)
 
@@ -309,6 +337,14 @@ function PomodoroStateProvider({
     )
   }, [])
 
+  const updatePreferences = useCallback((patch: Partial<PomodoroPreferences>) => {
+    setPreferences((current) => {
+      const next = { ...current, ...patch }
+      savePomodoroPreferences(next)
+      return next
+    })
+  }, [])
+
   const todayFocus = useMemo(() => getTodayFocusStats(sessions), [sessions])
   const progress = Math.min(1, Math.max(0, 1 - remainingMs / timer.durationMs))
 
@@ -316,6 +352,8 @@ function PomodoroStateProvider({
     () => ({
       settings,
       updateSettings,
+      preferences,
+      updatePreferences,
       timer,
       remainingMs,
       progress,
@@ -334,6 +372,8 @@ function PomodoroStateProvider({
     [
       settings,
       updateSettings,
+      preferences,
+      updatePreferences,
       timer,
       remainingMs,
       progress,

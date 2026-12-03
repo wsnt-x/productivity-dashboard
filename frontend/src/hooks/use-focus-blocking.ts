@@ -6,8 +6,10 @@ import { activateBlocker, deactivateBlocker, fetchBlockerState } from '@/lib/api
 import { BLOCKER_STATE_QUERY_KEY } from '@/lib/query-keys'
 
 /**
- * Keeps the backend blocking session in sync with the running focus interval.
- * Manual blocking sessions are never shortened by the Pomodoro timer.
+ * Keeps the backend blocking session in sync with the running Pomodoro
+ * interval. Both focus sessions and breaks activate the blocker when the
+ * automatic blocking setting is enabled. Manual blocking sessions are never
+ * shortened by the Pomodoro timer.
  */
 export function useFocusBlocking() {
   const { timer } = usePomodoro()
@@ -24,10 +26,10 @@ export function useFocusBlocking() {
     const state = stateQuery.data
     if (!state) return
 
-    const focusRunning =
-      timer.status === 'running' && timer.phase === 'focus' && timer.endsAt !== null
+    const pomodoroRunning =
+      timer.status === 'running' && timer.endsAt !== null
 
-    if (focusRunning && state.blockOnFocus && timer.endsAt !== null) {
+    if (pomodoroRunning && state.blockOnFocus && timer.endsAt !== null) {
       const key = String(timer.endsAt)
       if (lastActivated.current === key) return
 
