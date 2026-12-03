@@ -6,7 +6,6 @@ import { ApiErrorToasts } from '@/components/common/api-error-toasts'
 import { Header } from '@/components/layout/header'
 import { MobileSidebar } from '@/components/layout/mobile-sidebar'
 import { Sidebar } from '@/components/layout/sidebar'
-import { FloatingPomodoro } from '@/components/pomodoro/floating-pomodoro'
 import { fetchHealth } from '@/lib/api'
 import { HEALTH_QUERY_KEY } from '@/lib/query-keys'
 
@@ -45,7 +44,6 @@ export function AppLayout() {
         </main>
       </div>
 
-      <FloatingPomodoro />
       {DevTesterMenu && (
         <Suspense fallback={null}>
           <DevTesterMenu />

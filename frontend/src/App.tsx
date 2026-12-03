@@ -6,6 +6,7 @@ import GlobalAssistant from '@/components/AI/GlobalAssistant'
 import { FocusBlockerSync } from '@/components/blocker/focus-blocker-sync'
 import { ExtensionBlockerSync } from '@/components/extension/extension-blocker-sync'
 import { ExtensionProvider } from '@/components/extension/extension-provider'
+import { FloatingPomodoro } from '@/components/pomodoro/floating-pomodoro'
 import { PomodoroProvider } from '@/hooks/pomodoro-provider'
 
 const queryClient = new QueryClient({
@@ -26,6 +27,7 @@ export function App() {
           <ExtensionBlockerSync />
           <FocusBlockerSync />
           <RouterProvider router={router} />
+          <FloatingPomodoro />
           <GlobalAssistant />
         </ExtensionProvider>
       </PomodoroProvider>
