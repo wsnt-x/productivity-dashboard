@@ -7,9 +7,10 @@ import { BLOCKER_STATE_QUERY_KEY } from '@/lib/query-keys'
 
 /**
  * Keeps the backend blocking session in sync with the running Pomodoro
- * interval. Work sessions activate the blocker; breaks deactivate it so the
- * companion extension unblocks the listed sites while the user rests. Manual
- * blocking sessions are never shortened by the Pomodoro timer.
+ * interval. Any running phase — focus or a short/long break — keeps the listed
+ * sites blocked. Pausing, skipping or resetting the timer removes the
+ * focus-driven blocker. Manual blocking sessions are never shortened by the
+ * Pomodoro timer.
  */
 export function useFocusBlocking() {
   const { timer } = usePomodoro()
@@ -26,12 +27,9 @@ export function useFocusBlocking() {
     const state = stateQuery.data
     if (!state) return
 
-    const workRunning =
-      timer.status === 'running' &&
-      timer.phase === 'focus' &&
-      timer.endsAt !== null
+    const sessionRunning = timer.status === 'running' && timer.endsAt !== null
 
-    if (workRunning && state.blockOnFocus && timer.endsAt !== null) {
+    if (sessionRunning && state.blockOnFocus && timer.endsAt !== null) {
       const key = String(timer.endsAt)
       if (lastActivated.current === key) return
 
@@ -49,7 +47,7 @@ export function useFocusBlocking() {
       return
     }
 
-    // Also covers a reload during pause/break: the backend may still report an
+    // Also covers a reload during pause/idle: the backend may still report an
     // active focus-driven blocker even though this component lost its ref.
     const focusBlockerIsActive = state.blocking && state.source === 'focus'
     if (!focusBlockerIsActive) {
@@ -63,5 +61,5 @@ export function useFocusBlocking() {
       .catch((error: unknown) => {
         console.error('Не удалось выключить блокировку', error)
       })
-  }, [timer.status, timer.phase, timer.endsAt, stateQuery.data, queryClient])
+  }, [timer.status, timer.endsAt, stateQuery.data, queryClient])
 }

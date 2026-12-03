@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Dayflow Focus Blocker",
-  "version": "0.1.0",
-  "description": "Блокирует отвлекающие домены во время фокус-сессии Dayflow. Управление — на сайте Dayflow.",
+  "version": "0.1.1",
+  "description": "Блокирует отвлекающие домены во время сессии Pomodoro Dayflow, включая перерывы.",
   "minimum_chrome_version": "121",
   "permissions": ["declarativeNetRequest", "storage", "alarms"],
   "host_permissions": ["<all_urls>"],

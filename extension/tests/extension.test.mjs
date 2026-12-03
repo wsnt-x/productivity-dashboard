@@ -172,6 +172,39 @@ test('background rejects expired sessions and clears rules on alarm', async () =
   })
   assert.equal(harness.rules.length, 1)
 
+  // Simulate the session reaching its end time.
+  harness.storage.dayflowSession.endTime = Date.now() - 1000
+
+  await harness.triggerAlarm('dayflow-end')
+  await harness.settle()
+  assert.equal(harness.rules.length, 0)
+})
+
+test('background keeps blocking when a new phase extends the session', async () => {
+  const harness = createBackgroundHarness()
+  await harness.settle()
+
+  await harness.send({
+    type: 'START_FOCUS',
+    endTime: Date.now() + 60_000,
+    sites: ['youtube.com'],
+  })
+  assert.equal(harness.rules.length, 1)
+
+  // A break starts at the same moment the previous interval ends.
+  const breakEnd = Date.now() + 5 * 60_000
+  await harness.send({
+    type: 'START_FOCUS',
+    endTime: breakEnd,
+    sites: ['youtube.com'],
+  })
+  assert.equal(harness.storage.dayflowSession.endTime, breakEnd)
+
+  await harness.triggerAlarm('dayflow-end')
+  await harness.settle()
+  assert.equal(harness.rules.length, 1)
+
+  harness.storage.dayflowSession.endTime = Date.now() - 1000
   await harness.triggerAlarm('dayflow-end')
   await harness.settle()
   assert.equal(harness.rules.length, 0)

@@ -182,10 +182,16 @@
     return true
   })
 
-  api.alarms.onAlarm.addListener((alarm) => {
-    if (alarm.name === ALARM_NAME) {
-      applyRules([]).catch(() => {})
-    }
+  api.alarms.onAlarm.addListener(async (alarm) => {
+    if (alarm.name !== ALARM_NAME) return
+
+    // The next Pomodoro phase may have already extended the session at the
+    // same instant this alarm fired (for example, focus → break). Keep the
+    // newer rules instead of clearing them.
+    const session = await readSession()
+    if (session && session.endTime && session.endTime > Date.now()) return
+
+    await applyRules([])
   })
 
   api.runtime.onInstalled.addListener(() => {

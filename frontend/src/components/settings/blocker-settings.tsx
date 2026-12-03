@@ -60,7 +60,7 @@ export function BlockerSettings() {
         </h2>
         <p className="text-sm text-muted-foreground">
           Сайты из списка блокируются расширением-компаньоном, пока включён режим
-          блокировки или идёт рабочая сессия Pomodoro.
+          блокировки или идёт сессия Pomodoro — включая перерывы.
         </p>
       </div>
 
@@ -77,7 +77,7 @@ export function BlockerSettings() {
           </span>
           {isActive && (
             <span className="text-xs text-muted-strong">
-              {state.source === 'focus' ? 'Focus Mode' : 'включена вручную'}
+              {state.source === 'focus' ? 'Pomodoro' : 'включена вручную'}
             </span>
           )}
           <span className="ml-auto text-xs text-muted-strong">
@@ -94,13 +94,14 @@ export function BlockerSettings() {
           checked={state?.blockOnFocus ?? false}
           disabled={!state || updateSettings.isPending}
           onCheckedChange={(checked) => updateSettings.mutate(checked)}
-          aria-label="Блокировать сайты во время работы"
+          aria-label="Блокировать сайты во время работы и перерывов"
         />
         <span>
-          Блокировать автоматически во время работы
+          Блокировать автоматически во время работы и перерывов
           <span className="block text-xs text-muted-foreground">
-            На перерыве блокировка снимается, а после возврата к работе включается снова.
-            Ручная блокировка не прерывается запуском или завершением таймера.
+            Блокировка действует, пока идёт активная сессия Pomodoro — включая
+            короткие и длинные перерывы. Ручная блокировка не прерывается запуском
+            или завершением таймера.
           </span>
         </span>
       </label>
