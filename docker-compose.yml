@@ -2,7 +2,9 @@ name: dayflow
 
 services:
   backend:
-    build: ./backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     environment:
       DATABASE_URL: sqlite:////data/dayflow.db
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}

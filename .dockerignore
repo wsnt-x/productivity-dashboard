@@ -2,21 +2,21 @@
 .git
 .DS_Store
 
-# Secrets
+# Secrets and local data
 .env
 .env.local
 .env.*.local
+backend/dayflow.db
+backend/.env*
+backend/.venv/
 
-# Backend and docs are not part of the frontend image
-backend/
+# Docs and local archives
 docs/
+**/*.zip
+**/*.xpi
 
 # Dependencies and generated output
 **/node_modules/
 frontend/dist/
-frontend/public/dayflow-focus-blocker.zip
-**/*.zip
-
-# Local caches
 **/__pycache__/
-.pytest_cache/
+**/.pytest_cache/

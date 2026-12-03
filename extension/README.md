@@ -4,7 +4,7 @@
 
 ## Скачать
 
-Готовый архив собирается командой `npm run extension:zip` (запускается автоматически перед `dev`/`build`) и лежит в `frontend/public/dayflow-focus-blocker.zip`. Скрипт сборки находится в `extension/scripts/zip-extension.mjs`. Архив можно скачать кнопкой «Скачать ZIP» в Settings → «Блокировка отвлекающих сайтов» или на экране Focus.
+Готовый архив не хранится в репозитории: кнопка «Скачать ZIP» в Settings → «Блокировка отвлекающих сайтов» (или на экране Focus) запрашивает `/api/extension/download`, и бэкенд собирает архив из папки `extension/` на лету.
 
 ## Установка
 
@@ -22,9 +22,9 @@ Firefox (временная установка):
 
 Firefox (постоянная установка, unlisted):
 
-1. Соберите архив: `cd frontend && npm run extension:zip`. Внутри `manifest.json` уже есть `browser_specific_settings.gecko.id` (`dayflow-blocker@local.dayflow`), а сам манифест лежит в корне ZIP.
+1. Скачайте ZIP кнопкой «Скачать ZIP» в Dayflow (эндпоинт `/api/extension/download`) — бэкенд соберёт его из папки `extension/`. Внутри `manifest.json` уже есть `browser_specific_settings.gecko.id` (`dayflow-blocker@local.dayflow`), а сам манифест лежит в корне ZIP.
 2. Откройте [addons.mozilla.org/developers](https://addons.mozilla.org/developers/) → **Submit a New Add-on** → **On your own** (unlisted).
-3. Загрузите `frontend/public/dayflow-focus-blocker.zip` и дождитесь автоматической проверки и подписи — обычно это занимает несколько минут.
+3. Загрузите скачанный `dayflow-focus-blocker.zip` и дождитесь автоматической проверки и подписи — обычно это занимает несколько минут.
 4. Скачайте подписанный `.xpi` со страницы версии в AMO.
 5. Установите его в Firefox: `about:addons` → шестерёнка → **Install Add-on From File…** → выберите `.xpi`. Либо просто откройте `.xpi` в Firefox.
 6. Для обновления поднимите `version` в `extension/manifest.json`, снова соберите ZIP и загрузите новую версию в AMO. `gecko.id` менять нельзя — иначе Firefox будет считать это другим расширением.

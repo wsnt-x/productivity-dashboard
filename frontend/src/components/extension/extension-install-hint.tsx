@@ -95,7 +95,7 @@ export function ExtensionInstallHint({ compact = false }: ExtensionInstallHintPr
           Firefox
         </a>
         <a
-          href="/dayflow-focus-blocker.zip"
+          href="/api/extension/download"
           download="dayflow-focus-blocker.zip"
           className={buttonVariants({ variant: 'default', size: compact ? 'xs' : 'sm' })}
         >

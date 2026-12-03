@@ -5,13 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:mobile": "npm run extension:zip && vite --host 0.0.0.0",
+    "dev:mobile": "vite --host 0.0.0.0",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "extension:zip": "node ../extension/scripts/zip-extension.mjs public/dayflow-focus-blocker.zip",
-    "predev": "npm run extension:zip",
-    "prebuild": "npm run extension:zip",
     "test:extension": "node --test ../extension/tests/extension.test.mjs"
   },
   "dependencies": {

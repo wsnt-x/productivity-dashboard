@@ -198,9 +198,8 @@ docker compose up --build -d
 │   │   ├── hooks/        состояние и API-хуки
 │   │   ├── lib/          API-клиент, типы, утилиты
 │   │   └── pages/        Dashboard, Tasks, Focus, Statistics, Settings
-│   └── public/           статические файлы и готовый ZIP расширения
+│   └── public/           статические файлы
 ├── extension/            расширение-компаньон (Chrome + Firefox)
-│   ├── scripts/          сборка ZIP
 │   └── tests/            тесты расширения
 ├── docs/screenshots/
 ├── docker-compose.yml
@@ -267,12 +266,7 @@ docker compose up --build -d
 
 Подробности и ограничения — в [`extension/README.md`](extension/README.md). Для серверного домена добавьте его в `content_scripts.matches` в `extension/manifest.json`.
 
-ZIP пересобирается автоматически перед `npm run dev` / `npm run build` или вручную:
-
-```bash
-cd frontend
-npm run extension:zip
-```
+ZIP не хранится в репозитории: кнопка «Скачать ZIP» запрашивает `/api/extension/download`, и бэкенд собирает архив из папки `extension/` на лету.
 
 ## Безопасность и ограничения
 

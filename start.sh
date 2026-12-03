@@ -41,9 +41,6 @@ cleanup() {
 }
 trap cleanup INT TERM EXIT
 
-echo "Собираю ZIP расширения..."
-(cd frontend && npm run extension:zip >/dev/null)
-
 echo "Запускаю backend..."
 (cd backend && exec .venv/bin/uvicorn app.main:app --reload --host 127.0.0.1 --port 8000) &
 BACKEND_PID=$!
