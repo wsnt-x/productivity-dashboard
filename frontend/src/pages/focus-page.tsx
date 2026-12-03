@@ -118,8 +118,6 @@ export function FocusPage() {
   function handleStart() {
     // Starting a fresh block drops tasks that were completed elsewhere;
     // continuing a block after a break keeps the current position.
-    void openMiniTimer()
-
     const plan =
       selectedDraft.length > 0 ? selectedDraft : activeTasks.map((task) => task.id)
 
@@ -154,21 +152,6 @@ export function FocusPage() {
           Dayflow
         </Link>
         <div className="flex items-center gap-1">
-          {pipSupported && (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={() => void openMiniTimer()}
-              className={cn(pipActive && 'text-primary')}
-              aria-label={
-                pipActive ? 'Перейти к плавающему таймеру' : 'Открыть плавающий таймер'
-              }
-              aria-pressed={pipActive}
-              title={pipActive ? 'Перейти к плавающему таймеру' : 'Плавающий таймер'}
-            >
-              <PictureInPicture2 />
-            </Button>
-          )}
           <Button
             variant="ghost"
             size="icon-sm"
@@ -237,6 +220,18 @@ export function FocusPage() {
                 </Button>
               )}
             </div>
+
+            {pipSupported && (
+              <Button
+                variant="outline"
+                className="h-10"
+                onClick={() => void openMiniTimer()}
+                aria-pressed={pipActive}
+              >
+                <PictureInPicture2 />
+                {pipActive ? 'Плавающий таймер открыт' : 'Открыть плавающий таймер'}
+              </Button>
+            )}
 
             <div className="flex flex-col items-center gap-2 text-sm text-muted-foreground">
               <p>
