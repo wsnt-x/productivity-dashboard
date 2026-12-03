@@ -25,7 +25,7 @@ function createBackgroundHarness() {
   const chrome = {
     runtime: {
       getURL: (path) => `chrome-extension://test/${path}`,
-      getManifest: () => ({ version: '0.3.0' }),
+      getManifest: () => ({ version: '0.1.2' }),
       onMessage: { addListener: (handler) => (messageHandler = handler) },
       onInstalled: { addListener: () => {} },
       onStartup: { addListener: () => {} },
@@ -274,7 +274,7 @@ test('content script bridges postMessage to the background script', async () => 
       lastError: undefined,
       sendMessage: (message, callback) => {
         backgroundMessage = message
-        callback({ ok: true, version: '0.3.0' })
+        callback({ ok: true, version: '0.1.0' })
       },
     },
   }
