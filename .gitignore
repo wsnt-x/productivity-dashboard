@@ -17,3 +17,6 @@ __pycache__/
 
 # Runtime task screenshots
 backend/static/tasks/
+
+# Extension archives (use frontend/public/dayflow-focus-blocker.zip)
+extension/*.zip
