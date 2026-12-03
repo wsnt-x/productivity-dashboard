@@ -1,0 +1,22 @@
+# Git and local metadata
+.git
+.DS_Store
+
+# Secrets
+.env
+.env.local
+.env.*.local
+
+# Backend and docs are not part of the frontend image
+backend/
+docs/
+
+# Dependencies and generated output
+**/node_modules/
+frontend/dist/
+frontend/public/dayflow-focus-blocker.zip
+**/*.zip
+
+# Local caches
+**/__pycache__/
+.pytest_cache/

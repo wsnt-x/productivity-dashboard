@@ -23,7 +23,9 @@ services:
       start_period: 10s
 
   frontend:
-    build: ./frontend
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
     ports:
       - "${APP_PORT:-8080}:80"
     depends_on:

@@ -4,8 +4,11 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
-const extensionRoot = path.resolve(here, '../../extension')
-const outputPath = path.resolve(here, '../public/dayflow-focus-blocker.zip')
+const extensionRoot = path.resolve(here, '..')
+// Run from the frontend package: output goes to frontend/public so the site
+// can serve the archive. In Docker, WORKDIR is also the frontend root.
+const outputArg = process.argv[2] || 'public/dayflow-focus-blocker.zip'
+const outputPath = path.resolve(process.cwd(), outputArg)
 
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256)
@@ -33,6 +36,7 @@ function collectFiles(directory, prefix = '') {
   for (const name of readdirSync(directory).sort()) {
     if (
       name === 'tests' ||
+      name === 'scripts' ||
       name === '__MACOSX' ||
       name.startsWith('.') ||
       /\.(zip|xpi)$/i.test(name)

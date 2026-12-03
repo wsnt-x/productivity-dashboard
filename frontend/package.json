@@ -9,7 +9,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "extension:zip": "node scripts/zip-extension.mjs",
+    "extension:zip": "node ../extension/scripts/zip-extension.mjs public/dayflow-focus-blocker.zip",
     "predev": "npm run extension:zip",
     "prebuild": "npm run extension:zip",
     "test:extension": "node --test ../extension/tests/extension.test.mjs"

@@ -198,8 +198,10 @@ docker compose up --build -d
 │   │   ├── hooks/        состояние и API-хуки
 │   │   ├── lib/          API-клиент, типы, утилиты
 │   │   └── pages/        Dashboard, Tasks, Focus, Statistics, Settings
-│   └── scripts/          сборка ZIP расширения
+│   └── public/           статические файлы и готовый ZIP расширения
 ├── extension/            расширение-компаньон (Chrome + Firefox)
+│   ├── scripts/          сборка ZIP
+│   └── tests/            тесты расширения
 ├── docs/screenshots/
 ├── docker-compose.yml
 └── README.md

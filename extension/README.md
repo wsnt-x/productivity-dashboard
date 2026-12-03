@@ -4,7 +4,7 @@
 
 ## Скачать
 
-Готовый архив собирается командой `npm run extension:zip` (запускается автоматически перед `dev`/`build`) и лежит в `frontend/public/dayflow-focus-blocker.zip`. Его же можно скачать кнопкой «Скачать ZIP» в Settings → «Блокировка отвлекающих сайтов» или на экране Focus.
+Готовый архив собирается командой `npm run extension:zip` (запускается автоматически перед `dev`/`build`) и лежит в `frontend/public/dayflow-focus-blocker.zip`. Скрипт сборки находится в `extension/scripts/zip-extension.mjs`. Архив можно скачать кнопкой «Скачать ZIP» в Settings → «Блокировка отвлекающих сайтов» или на экране Focus.
 
 ## Установка
 
