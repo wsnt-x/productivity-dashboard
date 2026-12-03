@@ -1,9 +1,9 @@
 import {
   ChevronDown,
   ChevronUp,
+  Coffee,
   FlaskConical,
-  RefreshCw,
-  ShieldCheck,
+  ListPlus,
   Upload,
   Volume2,
 } from 'lucide-react'
@@ -12,11 +12,13 @@ import { useNavigate } from 'react-router-dom'
 
 import { Button } from '@/components/ui/button'
 import { usePomodoro } from '@/hooks/use-pomodoro'
+import { useTasks } from '@/hooks/use-tasks'
 import { playPomodoroChime, primePomodoroSound } from '@/lib/pomodoro-sound'
 import { cn } from '@/lib/utils'
 
 export function DevTesterMenu() {
-  const { timer, preferences, updatePreferences, start, resume, skip } = usePomodoro()
+  const { timer, start, resume, skip } = usePomodoro()
+  const { createTask } = useTasks()
   const navigate = useNavigate()
   const [isOpen, setOpen] = useState(false)
 
@@ -27,23 +29,9 @@ export function DevTesterMenu() {
     playPomodoroChime('test')
   }
 
-  function testAutoCycle() {
-    updatePreferences({ autoStartNextPhase: !preferences.autoStartNextPhase })
-    navigate('/')
-  }
-
-  function testImporter() {
-    navigate('/tasks')
-    window.setTimeout(() => {
-      document
-        .getElementById('task-importer')
-        ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    }, 250)
-  }
-
-  function testBreakBlocking() {
+  function testBreakTransition() {
     if (timer.phase === 'focus') {
-      // Queued state updates run in order: focus -> break -> running break.
+      // State updates are queued in order: focus -> idle break -> running break.
       skip()
       start()
     } else if (timer.status === 'paused') {
@@ -51,7 +39,28 @@ export function DevTesterMenu() {
     } else if (timer.status === 'idle') {
       start()
     }
-    navigate('/settings')
+    navigate('/')
+  }
+
+  function testImporter() {
+    navigate('/tasks#task-importer')
+    window.setTimeout(() => {
+      document
+        .getElementById('task-importer')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }, 250)
+  }
+
+  function testCreateTask() {
+    createTask({
+      title: `Dev test ${new Date().toLocaleTimeString('ru-RU')}`,
+      description: 'Задача создана из DevTesterMenu во время проверки.',
+      status: 'todo',
+      priority: 'medium',
+      category: 'Dev test',
+      dueDate: null,
+    })
+    navigate('/tasks')
   }
 
   return (
@@ -63,19 +72,16 @@ export function DevTesterMenu() {
           </p>
           <Button variant="ghost" size="sm" className="justify-start" onClick={testSound}>
             <Volume2 />
-            Тест: Звук таймера
+            Тест: Звук
           </Button>
           <Button
             variant="ghost"
             size="sm"
             className="justify-start"
-            onClick={testAutoCycle}
+            onClick={testBreakTransition}
           >
-            <RefreshCw />
-            Тест: Авто-цикл
-            <span className="ml-auto text-[11px] text-muted-foreground">
-              {preferences.autoStartNextPhase ? 'вкл' : 'выкл'}
-            </span>
+            <Coffee />
+            Тест: Переход на Break
           </Button>
           <Button
             variant="ghost"
@@ -90,10 +96,10 @@ export function DevTesterMenu() {
             variant="ghost"
             size="sm"
             className="justify-start"
-            onClick={testBreakBlocking}
+            onClick={testCreateTask}
           >
-            <ShieldCheck />
-            Тест: Блокировка на перерыве
+            <ListPlus />
+            Тест: Создать задачу
           </Button>
         </div>
       )}

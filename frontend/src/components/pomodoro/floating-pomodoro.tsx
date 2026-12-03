@@ -1,82 +1,62 @@
-import { ChevronDown, ChevronUp, Pause, Play, Timer } from 'lucide-react'
-import { useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Pause, Play, Square, Timer } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { usePomodoro } from '@/hooks/use-pomodoro'
-import { formatClock, PHASE_LABELS } from '@/lib/pomodoro'
-import { cn } from '@/lib/utils'
+import { formatClock } from '@/lib/pomodoro'
 
 /**
- * Compact timer shown outside Focus Mode. It is deliberately hidden on the
- * pages where it would sit on top of forms or long task lists, and it always
- * returns to the collapsed state after a route change.
+ * Global Pomodoro mini-window. It lives next to the router in App, so it keeps
+ * running and remains mounted when the user switches pages.
  */
-const HIDDEN_ROUTES = new Set(['/', '/tasks', '/settings'])
-
 export function FloatingPomodoro() {
-  const { timer, remainingMs, pause, resume } = usePomodoro()
-  const location = useLocation()
-  const [expandedKey, setExpandedKey] = useState<string | null>(null)
-  const collapsed = expandedKey !== location.key
+  const { timer, remainingMs, pause, resume, reset } = usePomodoro()
 
-  if (timer.status === 'idle' || HIDDEN_ROUTES.has(location.pathname)) {
-    return null
-  }
+  if (timer.status === 'idle') return null
 
   const isRunning = timer.status === 'running'
+  const phaseLabel = timer.phase === 'focus' ? 'Работа' : 'Перерыв'
+  const statusLabel = isRunning ? phaseLabel : `${phaseLabel} · пауза`
 
   return (
-    <div
-      className={cn(
-        'fixed left-4 z-40 print:hidden',
-        import.meta.env.DEV ? 'bottom-24' : 'bottom-6',
-      )}
+    <aside
+      aria-label="Pomodoro"
+      className="fixed right-4 bottom-24 z-30 w-60 max-w-[calc(100vw-2rem)] rounded-xl border border-border bg-card/95 p-3 shadow-xl backdrop-blur sm:right-6"
     >
-      <div className="flex items-center gap-2 rounded-full border border-border bg-card/95 py-1.5 pr-1.5 pl-3 text-sm shadow-lg backdrop-blur">
-        <Link
-          to="/"
-          className="flex min-w-0 items-center gap-2 rounded-full focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-          title="Открыть таймер"
-        >
-          <Timer className="size-4 shrink-0 text-primary" aria-hidden="true" />
-          {collapsed ? (
-            <span className="flex items-center gap-1.5 font-medium tabular-nums">
-              <span>{formatClock(remainingMs)}</span>
-              <span className="hidden text-xs font-normal text-muted-foreground sm:inline">
-                {PHASE_LABELS[timer.phase]}
-              </span>
-            </span>
-          ) : (
-            <span className="flex min-w-0 flex-col">
-              <span className="text-xs text-muted-foreground">{PHASE_LABELS[timer.phase]}</span>
-              <span className="font-semibold tabular-nums">{formatClock(remainingMs)}</span>
-            </span>
-          )}
-        </Link>
+      <div className="flex items-center gap-2">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <Timer className="size-4" aria-hidden="true" />
+        </span>
 
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          aria-label={isRunning ? 'Пауза' : 'Продолжить'}
-          onClick={isRunning ? pause : resume}
-        >
-          {isRunning ? <Pause /> : <Play />}
-        </Button>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-xs font-medium text-muted-foreground">{statusLabel}</p>
+          <p className="text-xl font-semibold tabular-nums" aria-live="polite">
+            {formatClock(remainingMs)}
+          </p>
+        </div>
 
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          aria-label={collapsed ? 'Развернуть таймер' : 'Свернуть таймер'}
-          onClick={() =>
-            setExpandedKey((current) => (current === location.key ? null : location.key))
-          }
-        >
-          {collapsed ? <ChevronUp /> : <ChevronDown />}
-        </Button>
+        <div className="flex items-center gap-1">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={isRunning ? 'Пауза' : 'Продолжить'}
+            title={isRunning ? 'Пауза' : 'Продолжить'}
+            onClick={isRunning ? pause : resume}
+          >
+            {isRunning ? <Pause /> : <Play />}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Остановить таймер"
+            title="Остановить таймер"
+            onClick={reset}
+          >
+            <Square />
+          </Button>
+        </div>
       </div>
-    </div>
+    </aside>
   )
 }
