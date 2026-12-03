@@ -18,7 +18,11 @@ function reportApiError(message: string): void {
   window.dispatchEvent(new CustomEvent('dayflow:api-error', { detail: message }))
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function request<T>(
+  path: string,
+  init?: RequestInit,
+  reportErrors = true,
+): Promise<T> {
   let response: Response
 
   try {
@@ -31,7 +35,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     })
   } catch {
     const message = 'Нет связи с backend. Проверьте, что API запущен.'
-    reportApiError(message)
+    if (reportErrors) reportApiError(message)
     throw new ApiError(0, message)
   }
 
@@ -49,7 +53,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     } catch {
       // Non-JSON error body; keep the status text.
     }
-    reportApiError(detail)
+    if (reportErrors) reportApiError(detail)
     throw new ApiError(response.status, detail)
   }
 
@@ -169,6 +173,41 @@ export async function savePomodoroSession(session: PomodoroSession): Promise<Pom
       body: JSON.stringify(toApiSession(session)),
     }),
   )
+}
+
+export type PomodoroLiveStatus = 'idle' | 'work' | 'break'
+export type PomodoroControlCommand = 'pause' | 'resume' | 'stop'
+
+type ApiPomodoroLiveState = {
+  is_active: boolean
+  time_left: number
+  status: PomodoroLiveStatus
+  is_paused: boolean
+}
+
+export function syncPomodoroLiveState(state: {
+  isActive: boolean
+  status: PomodoroLiveStatus
+  endsAt: string | null
+  remainingSeconds: number
+}): Promise<ApiPomodoroLiveState> {
+  return request<ApiPomodoroLiveState>(
+    '/pomodoro/state',
+    {
+      method: 'PUT',
+      body: JSON.stringify(state),
+    },
+    false,
+  )
+}
+
+export async function fetchPomodoroControl(): Promise<PomodoroControlCommand | null> {
+  const response = await request<{ command: PomodoroControlCommand | null }>(
+    '/pomodoro/control',
+    undefined,
+    false,
+  )
+  return response.command
 }
 
 export type StatisticsReset = { deletedSessions: number }

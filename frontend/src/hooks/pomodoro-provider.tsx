@@ -5,10 +5,12 @@ import { BackendError } from '@/components/common/backend-error'
 import { PageLoading } from '@/components/common/page-loading'
 import { PomodoroContext, type PomodoroContextValue } from '@/hooks/use-pomodoro'
 import {
+  fetchPomodoroControl,
   fetchPomodoroSessions,
   fetchPomodoroSettings,
   savePomodoroSession,
   savePomodoroSettings,
+  syncPomodoroLiveState,
 } from '@/lib/api'
 import {
   completePhase,
@@ -131,6 +133,38 @@ function PomodoroStateProvider({
     saveTimer(timer)
   }, [timer])
 
+  // Share the live timer with the browser extension. Running intervals use an
+  // absolute end time so the widget can count down even between heartbeats.
+  useEffect(() => {
+    const isActive = timer.status === 'running' || timer.status === 'paused'
+    const status: 'idle' | 'work' | 'break' = !isActive
+      ? 'idle'
+      : timer.phase === 'focus'
+        ? 'work'
+        : 'break'
+    const payload = {
+      isActive,
+      status,
+      endsAt:
+        timer.status === 'running' && timer.endsAt !== null
+          ? new Date(timer.endsAt).toISOString()
+          : null,
+      remainingSeconds: Math.max(0, Math.ceil(timer.remainingMs / 1000)),
+    }
+
+    const sync = () => {
+      void syncPomodoroLiveState(payload).catch(() => {
+        // The extension widget is optional; the timer must keep working offline.
+      })
+    }
+
+    sync()
+    if (!isActive) return
+
+    const intervalId = window.setInterval(sync, 10_000)
+    return () => window.clearInterval(intervalId)
+  }, [timer.status, timer.phase, timer.endsAt, timer.remainingMs])
+
   // Sessions that finished while the app was closed must reach the API too.
   useEffect(() => {
     if (recoveredSaved.current) return
@@ -245,6 +279,31 @@ function PomodoroStateProvider({
       durationMs: phaseDurationMs(current.phase, settings),
     }))
   }, [settings])
+
+  // Controls pressed in the extension are queued by the backend and applied
+  // here, where the authoritative timer state lives.
+  useEffect(() => {
+    let cancelled = false
+
+    const poll = async () => {
+      try {
+        const command = await fetchPomodoroControl()
+        if (cancelled || command === null) return
+
+        if (command === 'pause') pause()
+        else if (command === 'resume') resume()
+        else reset()
+      } catch {
+        // Commands are best-effort and must not interrupt the timer.
+      }
+    }
+
+    const intervalId = window.setInterval(() => void poll(), 3_000)
+    return () => {
+      cancelled = true
+      window.clearInterval(intervalId)
+    }
+  }, [pause, resume, reset])
 
   const skip = useCallback(() => {
     if (timer.status === 'idle') {

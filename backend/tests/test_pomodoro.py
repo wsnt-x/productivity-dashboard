@@ -46,6 +46,70 @@ def test_session_idempotency(client):
     assert sessions[0]["taskId"] == "task-1"
 
 
+def test_live_timer_state_for_extension(client):
+    stopped = client.put(
+        "/api/pomodoro/state",
+        json={
+            "isActive": False,
+            "status": "idle",
+            "endsAt": None,
+            "remainingSeconds": 0,
+        },
+    )
+    assert stopped.status_code == 200
+    assert stopped.json() == {
+        "is_active": False,
+        "time_left": 0,
+        "status": "idle",
+        "is_paused": False,
+    }
+
+    running = client.put(
+        "/api/pomodoro/state",
+        json={
+            "isActive": True,
+            "status": "work",
+            "endsAt": (datetime.now(timezone.utc) + timedelta(seconds=60)).isoformat(),
+            "remainingSeconds": 60,
+        },
+    )
+    assert running.status_code == 200
+    body = running.json()
+    assert body["is_active"] is True
+    assert body["status"] == "work"
+    assert body["is_paused"] is False
+    assert 55 <= body["time_left"] <= 60
+
+    paused = client.put(
+        "/api/pomodoro/state",
+        json={
+            "isActive": True,
+            "status": "break",
+            "endsAt": None,
+            "remainingSeconds": 123,
+        },
+    )
+    assert paused.json()["is_active"] is True
+    assert paused.json()["status"] == "break"
+    assert paused.json()["is_paused"] is True
+    assert paused.json()["time_left"] == 123
+
+
+def test_extension_controls_are_queued_once(client):
+    queued = client.post("/api/pomodoro/control", json={"action": "pause"})
+    assert queued.status_code == 200
+    assert queued.json() == {"command": "pause"}
+
+    taken = client.get("/api/pomodoro/control")
+    assert taken.json() == {"command": "pause"}
+
+    empty = client.get("/api/pomodoro/control")
+    assert empty.json() == {"command": None}
+
+    invalid = client.post("/api/pomodoro/control", json={"action": "skip"})
+    assert invalid.status_code == 422
+
+
 def test_session_validation(client):
     now = datetime.now(timezone.utc)
     invalid = client.post(
