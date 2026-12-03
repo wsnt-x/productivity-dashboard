@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 
 import { FocusPlanPicker } from '@/components/pomodoro/focus-plan-picker'
 import { Button } from '@/components/ui/button'
+import { useMiniTimer } from '@/hooks/use-mini-timer'
 import { usePomodoro } from '@/hooks/use-pomodoro'
 import { currentTaskId, formatClock, PHASE_LABELS, sessionsWord } from '@/lib/pomodoro'
 import type { Task } from '@/lib/tasks'
@@ -14,6 +15,7 @@ type PomodoroCardProps = {
 export function PomodoroCard({ tasks }: PomodoroCardProps) {
   const { settings, timer, remainingMs, pause, resume, selectPlan, startFocus, start } =
     usePomodoro()
+  const { open: openMiniTimer } = useMiniTimer()
   const navigate = useNavigate()
 
   const activeTasks = tasks.filter((task) => task.status !== 'completed')
@@ -32,6 +34,7 @@ export function PomodoroCard({ tasks }: PomodoroCardProps) {
   }
 
   function handleStart() {
+    void openMiniTimer()
     const plan =
       selectedDraft.length > 0 ? selectedDraft : activeTasks.map((task) => task.id)
 

@@ -31,7 +31,14 @@ function collectFiles(directory, prefix = '') {
   const entries = []
 
   for (const name of readdirSync(directory).sort()) {
-    if (name === 'tests' || name === '__MACOSX' || name.startsWith('.')) continue
+    if (
+      name === 'tests' ||
+      name === '__MACOSX' ||
+      name.startsWith('.') ||
+      /\.(zip|xpi)$/i.test(name)
+    ) {
+      continue
+    }
     const absolute = path.join(directory, name)
     const relative = prefix ? `${prefix}/${name}` : name
     const stats = statSync(absolute)

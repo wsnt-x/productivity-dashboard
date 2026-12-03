@@ -3,6 +3,7 @@ import {
   Maximize2,
   Minimize2,
   Pause,
+  PictureInPicture2,
   Play,
   RotateCcw,
   SkipForward,
@@ -15,6 +16,7 @@ import { AppLogo } from '@/components/common/app-logo'
 import { FocusPlanList } from '@/components/pomodoro/focus-plan-list'
 import { PomodoroRing } from '@/components/pomodoro/pomodoro-ring'
 import { Button } from '@/components/ui/button'
+import { useMiniTimer } from '@/hooks/use-mini-timer'
 import { usePomodoro } from '@/hooks/use-pomodoro'
 import { useTasks } from '@/hooks/use-tasks'
 import { currentTaskId, formatClock } from '@/lib/pomodoro'
@@ -37,6 +39,12 @@ export function FocusPage() {
     startFocus,
   } = usePomodoro()
   const { tasks, toggleTask } = useTasks()
+  const {
+    supported: pipSupported,
+    isActive: pipActive,
+    error: pipError,
+    open: openMiniTimer,
+  } = useMiniTimer()
   const [isFullscreen, setFullscreen] = useState(false)
 
   const activeTasks = tasks.filter((task) => task.status !== 'completed')
@@ -99,6 +107,8 @@ export function FocusPage() {
   function handleStart() {
     // Starting a fresh block drops tasks that were completed elsewhere;
     // continuing a block after a break keeps the current position.
+    void openMiniTimer()
+
     const plan =
       selectedDraft.length > 0 ? selectedDraft : activeTasks.map((task) => task.id)
 
@@ -133,6 +143,21 @@ export function FocusPage() {
           Dayflow
         </Link>
         <div className="flex items-center gap-1">
+          {pipSupported && (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={() => void openMiniTimer()}
+              className={cn(pipActive && 'text-primary')}
+              aria-label={
+                pipActive ? 'Перейти к плавающему таймеру' : 'Открыть плавающий таймер'
+              }
+              aria-pressed={pipActive}
+              title={pipActive ? 'Перейти к плавающему таймеру' : 'Плавающий таймер'}
+            >
+              <PictureInPicture2 />
+            </Button>
+          )}
           <Button
             variant="ghost"
             size="icon-sm"
@@ -223,6 +248,16 @@ export function FocusPage() {
                   />
                 ))}
               </div>
+              {pipError ? (
+                <p role="status" className="max-w-xs text-center text-xs text-destructive">
+                  {pipError}
+                </p>
+              ) : !pipSupported ? (
+                <p className="max-w-xs text-center text-xs text-muted-foreground">
+                  Плавающий таймер не поддерживается этим браузером. Откройте Dayflow в
+                  Chrome, Edge или Opera.
+                </p>
+              ) : null}
             </div>
           </div>
         </div>

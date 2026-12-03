@@ -1,0 +1,264 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+
+import { MiniTimerWindow } from '@/components/pomodoro/mini-timer-window'
+import { MiniTimerContext, type MiniTimerContextValue } from '@/hooks/use-mini-timer'
+import { usePomodoro } from '@/hooks/use-pomodoro'
+import { getStoredTheme, isTheme, THEME_EVENT, type Theme } from '@/lib/theme'
+
+const PIP_WIDTH = 320
+const PIP_HEIGHT = 360
+
+type DocumentPictureInPictureApi = {
+  requestWindow: (options?: {
+    width?: number
+    height?: number
+    disallowReturnToOpener?: boolean
+  }) => Promise<Window>
+  window: Window | null
+}
+
+type WindowWithDocumentPip = Window & {
+  documentPictureInPicture?: DocumentPictureInPictureApi
+}
+
+function getDocumentPictureInPicture(): DocumentPictureInPictureApi | null {
+  const api = (window as WindowWithDocumentPip).documentPictureInPicture
+  return api && typeof api.requestWindow === 'function' ? api : null
+}
+
+function applyThemeToDocument(target: Document, theme: Theme): void {
+  const root = target.documentElement
+  root.dataset.theme = theme
+  root.style.colorScheme = theme === 'dayflow' ? 'light' : 'dark'
+}
+
+/**
+ * The PiP document is a separate about:blank document, so the app styles
+ * have to be copied into it. Inline rules are cloned as text; cross-origin
+ * sheets fall back to a <link> pointing at the original URL.
+ */
+function preparePipDocument(target: Document, theme: Theme): void {
+  const head = target.head
+
+  const meta = target.createElement('meta')
+  meta.setAttribute('charset', 'utf-8')
+  head.appendChild(meta)
+
+  // Relative font URLs in the copied rules must resolve against the app.
+  const base = target.createElement('base')
+  base.href = document.baseURI
+  head.appendChild(base)
+
+  for (const sheet of Array.from(document.styleSheets)) {
+    let node: HTMLElement | null = null
+
+    try {
+      const css = Array.from(sheet.cssRules, (rule) => rule.cssText).join('\n')
+      const style = target.createElement('style')
+      style.textContent = css
+      node = style
+    } catch {
+      if (sheet.href) {
+        const link = target.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = sheet.href
+        node = link
+      }
+    }
+
+    if (node) head.appendChild(node)
+  }
+
+  const root = target.documentElement
+  root.lang = 'ru'
+  root.style.height = '100%'
+  applyThemeToDocument(target, theme)
+
+  target.body.style.margin = '0'
+  target.body.style.height = '100%'
+  target.body.style.overflow = 'hidden'
+}
+
+function describePipError(error: unknown): string {
+  if (error instanceof DOMException) {
+    if (error.name === 'NotAllowedError') {
+      return 'Браузер не разрешил открыть плавающее окно. Нажмите кнопку ещё раз.'
+    }
+    if (error.name === 'NotSupportedError') {
+      return 'Этот браузер не поддерживает плавающий таймер.'
+    }
+  }
+
+  return 'Не удалось открыть плавающее окно. Попробуйте ещё раз.'
+}
+
+type MiniTimerProviderProps = {
+  children: ReactNode
+}
+
+export function MiniTimerProvider({ children }: MiniTimerProviderProps) {
+  const { timer, remainingMs, progress, start, pause, resume, reset } = usePomodoro()
+  const [supported] = useState(() => getDocumentPictureInPicture() !== null)
+  const [isActive, setIsActive] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [theme, setTheme] = useState<Theme>(getStoredTheme)
+
+  const pipWindowRef = useRef<Window | null>(null)
+  const rootRef = useRef<Root | null>(null)
+
+  // Latest provider snapshot used when the window is (re)opened, so a new
+  // PiP window immediately shows the current timer instead of stale props.
+  const latestRef = useRef({ timer, remainingMs, progress, start, pause, resume, reset })
+
+  useEffect(() => {
+    latestRef.current = { timer, remainingMs, progress, start, pause, resume, reset }
+  })
+
+  const renderPip = useCallback(() => {
+    const root = rootRef.current
+    const pipWindow = pipWindowRef.current
+    if (!root || !pipWindow || pipWindow.closed) return
+
+    const latest = latestRef.current
+    root.render(
+      <MiniTimerWindow
+        timer={latest.timer}
+        remainingMs={latest.remainingMs}
+        progress={latest.progress}
+        onStart={latest.start}
+        onPause={latest.pause}
+        onResume={latest.resume}
+        onReset={latest.reset}
+      />,
+    )
+  }, [])
+
+  const handlePipPageHide = useCallback(() => {
+    const root = rootRef.current
+    rootRef.current = null
+    pipWindowRef.current = null
+
+    if (root) {
+      try {
+        root.unmount()
+      } catch {
+        // The PiP document may already be gone.
+      }
+    }
+
+    setIsActive(false)
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      const pipWindow = pipWindowRef.current
+      pipWindowRef.current = null
+      if (pipWindow) {
+        pipWindow.removeEventListener('pagehide', handlePipPageHide)
+        if (!pipWindow.closed) {
+          try {
+            pipWindow.close()
+          } catch {
+            // The window may already be closing.
+          }
+        }
+      }
+
+      const root = rootRef.current
+      rootRef.current = null
+      if (root) {
+        try {
+          root.unmount()
+        } catch {
+          // The PiP document may already be gone on unload.
+        }
+      }
+    }
+  }, [handlePipPageHide])
+
+  useEffect(() => {
+    function handleThemeChange(event: Event) {
+      const next = (event as CustomEvent<Theme>).detail
+      if (isTheme(next)) setTheme(next)
+    }
+
+    window.addEventListener(THEME_EVENT, handleThemeChange)
+    return () => window.removeEventListener(THEME_EVENT, handleThemeChange)
+  }, [])
+
+  useEffect(() => {
+    const pipWindow = pipWindowRef.current
+    if (!pipWindow || pipWindow.closed) return
+    applyThemeToDocument(pipWindow.document, theme)
+  }, [theme])
+
+  useEffect(() => {
+    if (!isActive) return
+    renderPip()
+  }, [isActive, timer, remainingMs, progress, renderPip])
+
+  const open = useCallback(async () => {
+    const api = getDocumentPictureInPicture()
+    if (!api) return false
+
+    const existing = pipWindowRef.current
+    if (existing && !existing.closed) {
+      existing.focus()
+      renderPip()
+      return true
+    }
+
+    try {
+      // requestWindow must run in the same user gesture as the click, so it
+      // is the first asynchronous call here.
+      const pipWindow = await api.requestWindow({
+        width: PIP_WIDTH,
+        height: PIP_HEIGHT,
+      })
+
+      pipWindowRef.current = pipWindow
+      pipWindow.document.title = 'Dayflow — таймер'
+      preparePipDocument(pipWindow.document, theme)
+
+      const container = pipWindow.document.createElement('div')
+      container.id = 'dayflow-pip-root'
+      container.style.height = '100%'
+      pipWindow.document.body.appendChild(container)
+
+      rootRef.current = createRoot(container)
+      pipWindow.addEventListener('pagehide', handlePipPageHide, { once: true })
+
+      setIsActive(true)
+      setError(null)
+      renderPip()
+
+      return true
+    } catch (openError) {
+      setError(describePipError(openError))
+      return false
+    }
+  }, [handlePipPageHide, renderPip, theme])
+
+  const close = useCallback(async () => {
+    const pipWindow = pipWindowRef.current
+    if (!pipWindow || pipWindow.closed) {
+      handlePipPageHide()
+      return
+    }
+
+    try {
+      pipWindow.close()
+    } catch {
+      // The user may have closed the window already.
+    }
+    handlePipPageHide()
+  }, [handlePipPageHide])
+
+  const value = useMemo<MiniTimerContextValue>(
+    () => ({ supported, isActive, error, open, close }),
+    [supported, isActive, error, open, close],
+  )
+
+  return <MiniTimerContext.Provider value={value}>{children}</MiniTimerContext.Provider>
+}

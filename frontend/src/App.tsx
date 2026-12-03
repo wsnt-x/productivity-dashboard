@@ -6,6 +6,7 @@ import GlobalAssistant from '@/components/AI/GlobalAssistant'
 import { FocusBlockerSync } from '@/components/blocker/focus-blocker-sync'
 import { ExtensionBlockerSync } from '@/components/extension/extension-blocker-sync'
 import { ExtensionProvider } from '@/components/extension/extension-provider'
+import { MiniTimerProvider } from '@/hooks/mini-timer-provider'
 import { PomodoroProvider } from '@/hooks/pomodoro-provider'
 
 const queryClient = new QueryClient({
@@ -22,12 +23,14 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <PomodoroProvider>
-        <ExtensionProvider>
-          <ExtensionBlockerSync />
-          <FocusBlockerSync />
-          <RouterProvider router={router} />
-          <GlobalAssistant />
-        </ExtensionProvider>
+        <MiniTimerProvider>
+          <ExtensionProvider>
+            <ExtensionBlockerSync />
+            <FocusBlockerSync />
+            <RouterProvider router={router} />
+            <GlobalAssistant />
+          </ExtensionProvider>
+        </MiniTimerProvider>
       </PomodoroProvider>
     </QueryClientProvider>
   )
