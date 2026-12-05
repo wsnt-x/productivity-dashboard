@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { importTasks, type ImportedTask } from '@/api/aiApi'
+import { importTasks, type ImportedTask } from '@/api/task-import-api'
 import { useTasks } from '@/hooks/use-tasks'
 import type { TaskDraft } from '@/lib/tasks'
 
@@ -21,10 +21,6 @@ function buildDraft(task: ImportedTask): TaskDraft {
     category: 'Решу ЕГЭ',
     dueDate: null,
   }
-}
-
-function buildAiPrompt(task: ImportedTask): string {
-  return `Помоги разобрать задачу №${task.task_id} с сайта «Решу ЕГЭ». Открой чат и объясни, как её решать.`
 }
 
 export function TaskImporter() {
@@ -59,12 +55,6 @@ export function TaskImporter() {
   function handleAdd(task: ImportedTask) {
     createTask(buildDraft(task))
     setAddedIds((prev) => new Set(prev).add(task.task_id))
-  }
-
-  function handleAskAi(task: ImportedTask) {
-    window.dispatchEvent(
-      new CustomEvent('dayflow:ask-ai', { detail: { prompt: buildAiPrompt(task) } }),
-    )
   }
 
   function toggleSolution(taskId: string) {
@@ -186,13 +176,6 @@ export function TaskImporter() {
                     className="inline-flex items-center rounded-md border border-border px-3 py-1.5 text-sm font-medium text-foreground transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {isExpanded ? 'Скрыть решение' : 'Показать решение'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleAskAi(task)}
-                    className="inline-flex items-center rounded-md border border-border px-3 py-1.5 text-sm font-medium text-foreground transition hover:bg-muted"
-                  >
-                    Спросить ИИ
                   </button>
                 </div>
               </article>

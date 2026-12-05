@@ -7,7 +7,7 @@ import { SelectField, type SelectOption } from '@/components/common/select-field
 import { DeleteTaskDialog } from '@/components/tasks/delete-task-dialog'
 import { TaskFormDialog } from '@/components/tasks/task-form-dialog'
 import { TaskList } from '@/components/tasks/task-list'
-import { TaskImporter } from '@/components/AI/TaskImporter'
+import { TaskImporter } from '@/components/tasks/task-importer'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useTasks } from '@/hooks/use-tasks'

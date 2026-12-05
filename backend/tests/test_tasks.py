@@ -35,3 +35,13 @@ def test_task_lifecycle(client):
     assert client.patch("/api/tasks/task-1", json={"title": "   "}).status_code == 422
     assert client.delete("/api/tasks/task-1").status_code == 204
     assert client.get("/api/tasks/task-1").status_code == 404
+
+
+def test_task_import_rejects_invalid_url(client):
+    response = client.post(
+        "/api/tasks/import-tasks",
+        json={"url": "https://math-ege.sdamgia.ru/test"},
+    )
+
+    assert response.status_code == 400
+    assert "ID" in response.json()["detail"]

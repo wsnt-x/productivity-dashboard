@@ -2,7 +2,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { RouterProvider } from 'react-router-dom'
 
 import { router } from '@/app/router'
-import GlobalAssistant from '@/components/AI/GlobalAssistant'
 import { FocusBlockerSync } from '@/components/blocker/focus-blocker-sync'
 import { ExtensionBlockerSync } from '@/components/extension/extension-blocker-sync'
 import { ExtensionProvider } from '@/components/extension/extension-provider'
@@ -28,7 +27,6 @@ export function App() {
             <ExtensionBlockerSync />
             <FocusBlockerSync />
             <RouterProvider router={router} />
-            <GlobalAssistant />
           </ExtensionProvider>
         </MiniTimerProvider>
       </PomodoroProvider>
