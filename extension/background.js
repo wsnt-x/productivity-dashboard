@@ -5,7 +5,7 @@
   const ALARM_NAME = 'dayflow-end'
   const DOMAIN_RE = /^(?!-)(?:[a-z0-9-]{1,63}\.)+[a-z]{2,}$/
   const DEFAULT_SITE_URL = 'http://localhost:5173'
-  const THEMES = new Set(['dayflow', 'nord', 'catppuccin', 'everforest'])
+  const THEMES = new Set(['dayflow', 'nord', 'catppuccin', 'everforest', 'flocus'])
   const DEFAULT_THEME = 'dayflow'
 
   function normalizeDomain(value) {

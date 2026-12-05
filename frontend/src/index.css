@@ -223,6 +223,48 @@
   --sidebar-ring: #a7c080;
 }
 
+:root[data-theme='flocus'] {
+  color-scheme: dark;
+  --background: #000000;
+  --foreground: #f4f4f5;
+  --card: #141414;
+  --card-foreground: #f4f4f5;
+  --popover: #181818;
+  --popover-foreground: #f4f4f5;
+  --primary: #c4b5fd;
+  --primary-foreground: #18181b;
+  --secondary: #1c1c1c;
+  --secondary-foreground: #f4f4f5;
+  --muted: #171717;
+  --muted-foreground: #a1a1aa;
+  --accent: #262626;
+  --accent-foreground: #f4f4f5;
+  --destructive: #f87171;
+  --border: #262626;
+  --input: #2a2a2a;
+  --ring: #c4b5fd;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --success-strong: #86efac;
+  --warning-strong: #fde68a;
+  --destructive-strong: #fca5a5;
+  --muted-strong: #d4d4d8;
+  --chart-1: #c4b5fd;
+  --chart-2: #86efac;
+  --chart-3: #fde68a;
+  --chart-4: #fca5a5;
+  --chart-5: #a1a1aa;
+  --radius: 0.75rem;
+  --sidebar: #000000;
+  --sidebar-foreground: #f4f4f5;
+  --sidebar-primary: #c4b5fd;
+  --sidebar-primary-foreground: #18181b;
+  --sidebar-accent: #1c1c1c;
+  --sidebar-accent-foreground: #f4f4f5;
+  --sidebar-border: #262626;
+  --sidebar-ring: #c4b5fd;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

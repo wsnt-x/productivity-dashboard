@@ -1,4 +1,4 @@
-export const THEMES = ['dayflow', 'nord', 'catppuccin', 'everforest'] as const
+export const THEMES = ['dayflow', 'nord', 'catppuccin', 'everforest', 'flocus'] as const
 export type Theme = (typeof THEMES)[number]
 
 export const THEME_STORAGE_KEY = 'dayflow.theme.v1'
@@ -45,6 +45,14 @@ export const THEME_OPTIONS: ThemeOption[] = [
     scheme: 'dark',
     swatches: ['#2d353b', '#343f44', '#a7c080', '#d3c6aa'],
     favicon: '/favicon-everforest.svg',
+  },
+  {
+    id: 'flocus',
+    label: 'Flocus',
+    description: 'Чёрная минималистичная',
+    scheme: 'dark',
+    swatches: ['#000000', '#141414', '#c4b5fd', '#f4f4f5'],
+    favicon: '/favicon-flocus.svg',
   },
 ]
 

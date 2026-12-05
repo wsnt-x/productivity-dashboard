@@ -155,6 +155,11 @@ test('background stores the theme and updates active redirect rules', async () =
   assert.equal(harness.storage.dayflowSession.theme, 'catppuccin')
   assert.match(harness.rules[0].action.redirect.url, /theme=catppuccin$/)
 
+  const flocus = await harness.send({ type: 'SET_THEME', theme: 'flocus' })
+  assert.equal(flocus.theme, 'flocus')
+  assert.equal(harness.storage.dayflowTheme, 'flocus')
+  assert.match(harness.rules[0].action.redirect.url, /theme=flocus$/)
+
   const invalid = await harness.send({ type: 'SET_THEME', theme: 'unknown' })
   assert.equal(invalid.theme, 'dayflow')
   assert.equal(harness.storage.dayflowTheme, 'dayflow')
