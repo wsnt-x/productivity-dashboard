@@ -37,7 +37,7 @@ export function SidebarNav({ onNavigate }: SidebarNavProps) {
 export function SidebarBrand() {
   return (
     <Link
-      to="/"
+      to="/dashboard"
       className="flex items-center gap-2.5 px-5 py-5 text-base font-semibold tracking-tight focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
     >
       <AppLogo className="size-7" />

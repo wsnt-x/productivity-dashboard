@@ -145,7 +145,7 @@ export function FocusPage() {
     <div className="flex min-h-svh flex-col bg-background">
       <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border bg-background/85 px-4 py-4 backdrop-blur sm:px-6 lg:px-8">
         <Link
-          to="/"
+          to="/dashboard"
           className="flex items-center gap-2 rounded-lg text-sm font-semibold tracking-tight focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
         >
           <AppLogo className="size-6" />

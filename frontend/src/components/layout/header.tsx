@@ -1,6 +1,7 @@
 import { format } from 'date-fns'
 import { ru } from 'date-fns/locale'
 import { Menu } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
 import { AppLogo } from '@/components/common/app-logo'
 import { Button } from '@/components/ui/button'
@@ -27,7 +28,13 @@ export function Header({ onOpenMenu }: HeaderProps) {
         >
           <Menu />
         </Button>
-        <AppLogo className="size-6 lg:hidden" />
+        <Link
+          to="/dashboard"
+          aria-label="Dayflow — на дашборд"
+          className="rounded-lg focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none lg:hidden"
+        >
+          <AppLogo className="size-6" />
+        </Link>
         <p className="truncate text-sm font-medium text-muted-foreground">
           {formatToday()}
         </p>
