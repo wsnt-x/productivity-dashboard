@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Dayflow Focus Blocker",
-  "version": "0.1.2",
+  "version": "0.3.0",
   "description": "Блокирует отвлекающие домены во время сессии Pomodoro Dayflow, включая перерывы.",
   "minimum_chrome_version": "121",
   "permissions": ["declarativeNetRequest", "storage", "alarms", "tabs"],
@@ -16,7 +16,10 @@
         "http://localhost/*",
         "https://localhost/*",
         "http://127.0.0.1/*",
-        "https://127.0.0.1/*"
+        "https://127.0.0.1/*",
+        "https://productivity-dashboard-n1tm.vercel.app/*",
+        "https://productivity-dashboard-n1tm-wsnt.vercel.app/*",
+        "https://productivity-dashboard-n1tm-git-main-wsnt.vercel.app/*"
       ],
       "js": ["content-script.js"],
       "run_at": "document_start",

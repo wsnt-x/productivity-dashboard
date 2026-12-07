@@ -5,6 +5,9 @@ import vm from 'node:vm'
 
 const backgroundSource = readFileSync(new URL('../background.js', import.meta.url), 'utf8')
 const contentSource = readFileSync(new URL('../content-script.js', import.meta.url), 'utf8')
+const manifest = JSON.parse(
+  readFileSync(new URL('../manifest.json', import.meta.url), 'utf8'),
+)
 
 function createBackgroundHarness() {
   const storage = {}
@@ -25,7 +28,7 @@ function createBackgroundHarness() {
   const chrome = {
     runtime: {
       getURL: (path) => `chrome-extension://test/${path}`,
-      getManifest: () => ({ version: '0.1.2' }),
+      getManifest: () => ({ version: '0.3.0' }),
       onMessage: { addListener: (handler) => (messageHandler = handler) },
       onInstalled: { addListener: () => {} },
       onStartup: { addListener: () => {} },
@@ -96,6 +99,14 @@ function createBackgroundHarness() {
     settle: () => new Promise((resolve) => setImmediate(resolve)),
   }
 }
+
+test('manifest activates the extension on the deployed Dayflow domain', () => {
+  const matches = manifest.content_scripts[0].matches
+
+  assert.equal(manifest.version, '0.3.0')
+  assert.ok(matches.includes('https://productivity-dashboard-n1tm.vercel.app/*'))
+  assert.ok(matches.includes('http://localhost/*'))
+})
 
 test('background normalizes domains and applies redirect rules', async () => {
   const harness = createBackgroundHarness()
@@ -279,7 +290,7 @@ test('content script bridges postMessage to the background script', async () => 
       lastError: undefined,
       sendMessage: (message, callback) => {
         backgroundMessage = message
-        callback({ ok: true, version: '0.1.0' })
+        callback({ ok: true, version: '0.3.0' })
       },
     },
   }

@@ -53,7 +53,7 @@ export function ExtensionInstallHint({ compact = false }: ExtensionInstallHintPr
           Расширение-компаньон подключено — сайты блокируются во время сессии.
         </p>
         <a
-          href="/api/extension/download"
+          href="/dayflow-focus-blocker.zip"
           download="dayflow-focus-blocker.zip"
           className={buttonVariants({ variant: 'outline', size: 'xs' })}
         >
@@ -104,7 +104,7 @@ export function ExtensionInstallHint({ compact = false }: ExtensionInstallHintPr
           Firefox
         </a>
         <a
-          href="/api/extension/download"
+          href="/dayflow-focus-blocker.zip"
           download="dayflow-focus-blocker.zip"
           className={buttonVariants({ variant: 'default', size: compact ? 'xs' : 'sm' })}
         >

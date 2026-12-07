@@ -4,7 +4,9 @@
 
 ## Скачать
 
-Готовый архив не хранится в репозитории: кнопка «Скачать ZIP» в Settings → «Блокировка отвлекающих сайтов» (или на экране Focus) запрашивает `/api/extension/download`, и бэкенд собирает архив из папки `extension/` на лету.
+Готовый архив собирается из папки `extension/` при `npm run build`/`npm run dev` и лежит в `frontend/public/dayflow-focus-blocker.zip`. Кнопка «Скачать ZIP» в Settings → «Блокировка отвлекающих сайтов» (или на экране Focus) скачивает его по адресу `/dayflow-focus-blocker.zip`.
+
+Production-сайт: https://productivity-dashboard-n1tm.vercel.app
 
 ## Установка
 
@@ -54,7 +56,7 @@ background.js
 
 ## Ограничения и настройка под свой домен
 
-- `content_scripts.matches` содержит только `localhost` и `127.0.0.1` (любые порты). Для серверного развёртывания добавьте домен сайта в `extension/manifest.json`.
+- `content_scripts.matches` содержит `localhost`, `127.0.0.1` и production-домены Vercel (`productivity-dashboard-n1tm.vercel.app` и его алиасы). Для своего домена добавьте его в `extension/manifest.json` и обновите `DEFAULT_SITE_URL` в `background.js` и `blocked.js`.
 - Блокируются переходы в основной вкладке (`main_frame`); подзапросы и фоновые запросы не блокируются.
 - Блокировка действует, пока расширение включено и Dayflow передал активную сессию. Отключение расширения снимает правила.
 - Расширению нужен доступ к произвольным сайтам (`<all_urls>`) и разрешение `tabs`, иначе браузер не позволит перенаправлять переходы и проверять уже открытые вкладки.

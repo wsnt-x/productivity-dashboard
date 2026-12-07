@@ -1,6 +1,6 @@
 ;(() => {
   const api = globalThis.browser ?? globalThis.chrome
-  const DEFAULT_SITE_URL = 'http://localhost:5173'
+  const DEFAULT_SITE_URL = 'https://productivity-dashboard-n1tm.vercel.app'
   const THEME_KEY = 'dayflowTheme'
   const THEMES = new Set(['dayflow', 'nord', 'catppuccin', 'everforest', 'flocus'])
   const DEFAULT_THEME = 'dayflow'
