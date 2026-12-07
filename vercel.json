@@ -3,6 +3,9 @@
   "functions": {
     "main.py": {
       "includeFiles": "extension/**"
+    },
+    "backend/app/main.py": {
+      "includeFiles": "extension/**"
     }
   }
 }
