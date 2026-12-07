@@ -9,22 +9,35 @@ from app.core.config import BASE_DIR
 
 router = APIRouter(prefix="/extension", tags=["extension"])
 
-EXTENSION_DIR = BASE_DIR.parent / "extension"
+EXTENSION_DIR_CANDIDATES = (
+    BASE_DIR.parent / "extension",
+    BASE_DIR / "extension",
+    Path("/var/task/extension"),
+    Path.cwd() / "extension",
+)
 ARCHIVE_NAME = "dayflow-focus-blocker.zip"
 EXCLUDED_DIRECTORIES = {"tests", "scripts", "__MACOSX"}
 EXCLUDED_SUFFIXES = {".zip", ".xpi"}
 
 
+def _extension_dir() -> Path:
+    for candidate in EXTENSION_DIR_CANDIDATES:
+        if candidate.is_dir():
+            return candidate
+    return EXTENSION_DIR_CANDIDATES[0]
+
+
 def _archive_entries() -> list[tuple[Path, str]]:
-    if not EXTENSION_DIR.is_dir():
+    extension_dir = _extension_dir()
+    if not extension_dir.is_dir():
         raise HTTPException(status_code=404, detail="Extension source not found")
 
     entries: list[tuple[Path, str]] = []
-    for path in sorted(EXTENSION_DIR.rglob("*"), key=lambda item: item.as_posix()):
+    for path in sorted(extension_dir.rglob("*"), key=lambda item: item.as_posix()):
         if not path.is_file():
             continue
 
-        relative = path.relative_to(EXTENSION_DIR)
+        relative = path.relative_to(extension_dir)
         if any(
             part.startswith(".") or part in EXCLUDED_DIRECTORIES
             for part in relative.parts
