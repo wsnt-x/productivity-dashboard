@@ -1,6 +1,7 @@
 import logging
 from contextlib import asynccontextmanager
 from collections.abc import AsyncIterator
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -19,7 +20,12 @@ load_dotenv(BASE_DIR / ".env")
 
 API_PREFIX = "/api"
 STATIC_DIR = BASE_DIR / "static"
-STATIC_DIR.mkdir(parents=True, exist_ok=True)
+try:
+    STATIC_DIR.mkdir(parents=True, exist_ok=True)
+except OSError:
+    # Vercel's deployment bundle is read-only.
+    STATIC_DIR = Path("/tmp/dayflow-static")
+    STATIC_DIR.mkdir(parents=True, exist_ok=True)
 logger = logging.getLogger("dayflow.api")
 
 

@@ -1,8 +1,11 @@
+import os
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parents[2]
+# Vercel Functions have a read-only bundle; use the writable ephemeral /tmp.
+DEFAULT_DATABASE_PATH = Path("/tmp/dayflow.db") if os.getenv("VERCEL") else BASE_DIR / "dayflow.db"
 
 
 class Settings(BaseSettings):
@@ -13,7 +16,7 @@ class Settings(BaseSettings):
     )
 
     app_name: str = "Dayflow API"
-    database_url: str = f"sqlite:///{BASE_DIR / 'dayflow.db'}"
+    database_url: str = f"sqlite:///{DEFAULT_DATABASE_PATH}"
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     @property
