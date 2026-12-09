@@ -28,7 +28,7 @@ function createBackgroundHarness() {
   const chrome = {
     runtime: {
       getURL: (path) => `chrome-extension://test/${path}`,
-      getManifest: () => ({ version: '0.3.0' }),
+      getManifest: () => ({ version: '0.3.1' }),
       onMessage: { addListener: (handler) => (messageHandler = handler) },
       onInstalled: { addListener: () => {} },
       onStartup: { addListener: () => {} },
@@ -103,8 +103,8 @@ function createBackgroundHarness() {
 test('manifest activates the extension on the deployed Dayflow domain', () => {
   const matches = manifest.content_scripts[0].matches
 
-  assert.equal(manifest.version, '0.3.0')
-  assert.ok(matches.includes('https://productivity-dashboard-n1tm.vercel.app/*'))
+  assert.equal(manifest.version, '0.3.1')
+  assert.ok(matches.includes('https://dayflowfocus.vercel.app/*'))
   assert.ok(matches.includes('http://localhost/*'))
 })
 
@@ -290,7 +290,7 @@ test('content script bridges postMessage to the background script', async () => 
       lastError: undefined,
       sendMessage: (message, callback) => {
         backgroundMessage = message
-        callback({ ok: true, version: '0.3.0' })
+        callback({ ok: true, version: '0.3.1' })
       },
     },
   }
