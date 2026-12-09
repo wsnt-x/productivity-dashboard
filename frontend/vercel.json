@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://productivity-dashboard-phi-ashy.vercel.app/api/:path*"
+      "destination": "https://dayflow-api-eight.vercel.app/api/:path*"
     }
   ]
 }
