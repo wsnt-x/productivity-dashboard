@@ -17,3 +17,5 @@ __pycache__/
 
 # Runtime task screenshots
 backend/static/tasks/
+.vercel
+.env*
