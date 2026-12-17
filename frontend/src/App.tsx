@@ -6,6 +6,7 @@ import { FocusBlockerSync } from '@/components/blocker/focus-blocker-sync'
 import { WakeLockSync } from '@/components/common/wake-lock-sync'
 import { ExtensionBlockerSync } from '@/components/extension/extension-blocker-sync'
 import { ExtensionProvider } from '@/components/extension/extension-provider'
+import { CustomBackgroundProvider } from '@/hooks/custom-background-provider'
 import { FocusModeProvider } from '@/hooks/focus-mode-provider'
 import { MiniTimerProvider } from '@/hooks/mini-timer-provider'
 import { PomodoroProvider } from '@/hooks/pomodoro-provider'
@@ -27,14 +28,16 @@ export function App() {
       <PomodoroProvider>
         <FocusModeProvider>
           <StopwatchProvider>
-            <WakeLockSync />
-            <MiniTimerProvider>
-              <ExtensionProvider>
-                <ExtensionBlockerSync />
-                <FocusBlockerSync />
-                <RouterProvider router={router} />
-              </ExtensionProvider>
-            </MiniTimerProvider>
+            <CustomBackgroundProvider>
+              <WakeLockSync />
+              <MiniTimerProvider>
+                <ExtensionProvider>
+                  <ExtensionBlockerSync />
+                  <FocusBlockerSync />
+                  <RouterProvider router={router} />
+                </ExtensionProvider>
+              </MiniTimerProvider>
+            </CustomBackgroundProvider>
           </StopwatchProvider>
         </FocusModeProvider>
       </PomodoroProvider>

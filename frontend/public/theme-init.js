@@ -12,7 +12,7 @@
 
     var backgroundKey = 'dayflow.background.v1'
     var background = window.localStorage.getItem(backgroundKey)
-    if (['plain', 'glow', 'grid'].indexOf(background) === -1) {
+    if (['plain', 'custom'].indexOf(background) === -1) {
       background = 'plain'
     }
     document.documentElement.dataset.background = background

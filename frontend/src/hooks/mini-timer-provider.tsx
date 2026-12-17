@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { createRoot, type Root } from 'react-dom/client'
 
 import { MiniTimerWindow } from '@/components/pomodoro/mini-timer-window'
+import { useCustomBackground } from '@/hooks/use-custom-background'
 import { useFocusMode } from '@/hooks/use-focus-mode'
 import { MiniTimerContext, type MiniTimerContextValue } from '@/hooks/use-mini-timer'
 import { usePomodoro } from '@/hooks/use-pomodoro'
@@ -53,7 +54,11 @@ function readAppearance(): PipAppearance {
   }
 }
 
-function applyAppearanceToDocument(target: Document, appearance: PipAppearance): void {
+function applyAppearanceToDocument(
+  target: Document,
+  appearance: PipAppearance,
+  customBackgroundUrl: string | null,
+): void {
   const root = target.documentElement
   root.dataset.theme = appearance.theme
   root.dataset.background = appearance.background
@@ -61,6 +66,11 @@ function applyAppearanceToDocument(target: Document, appearance: PipAppearance):
   root.dataset.clockSize = String(appearance.clockSize)
   root.dataset.progressBar = appearance.progressBar ? 'on' : 'off'
   root.style.colorScheme = appearance.theme === 'dark' ? 'dark' : 'light'
+  if (customBackgroundUrl) {
+    root.style.setProperty('--custom-background-image', `url("${customBackgroundUrl}")`)
+  } else {
+    root.style.removeProperty('--custom-background-image')
+  }
 }
 
 /**
@@ -68,7 +78,11 @@ function applyAppearanceToDocument(target: Document, appearance: PipAppearance):
  * have to be copied into it. Inline rules are cloned as text; cross-origin
  * sheets fall back to a <link> pointing at the original URL.
  */
-function preparePipDocument(target: Document, appearance: PipAppearance): void {
+function preparePipDocument(
+  target: Document,
+  appearance: PipAppearance,
+  customBackgroundUrl: string | null,
+): void {
   const head = target.head
 
   const meta = target.createElement('meta')
@@ -103,7 +117,7 @@ function preparePipDocument(target: Document, appearance: PipAppearance): void {
   const root = target.documentElement
   root.lang = 'ru'
   root.style.height = '100%'
-  applyAppearanceToDocument(target, appearance)
+  applyAppearanceToDocument(target, appearance, customBackgroundUrl)
 
   target.body.style.margin = '0'
   target.body.style.height = '100%'
@@ -132,6 +146,7 @@ export function MiniTimerProvider({ children }: MiniTimerProviderProps) {
     usePomodoro()
   const { mode } = useFocusMode()
   const stopwatch = useStopwatch()
+  const { imageUrl: customBackgroundUrl } = useCustomBackground()
   const [supported] = useState(() => getDocumentPictureInPicture() !== null)
   const [isActive, setIsActive] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -182,6 +197,7 @@ export function MiniTimerProvider({ children }: MiniTimerProviderProps) {
     mode,
     stopwatch,
     appearance,
+    customBackgroundUrl,
   })
 
   useEffect(() => {
@@ -197,6 +213,7 @@ export function MiniTimerProvider({ children }: MiniTimerProviderProps) {
       mode,
       stopwatch,
       appearance,
+      customBackgroundUrl,
     }
   })
 
@@ -308,8 +325,8 @@ export function MiniTimerProvider({ children }: MiniTimerProviderProps) {
   useEffect(() => {
     const pipWindow = pipWindowRef.current
     if (!pipWindow || pipWindow.closed) return
-    applyAppearanceToDocument(pipWindow.document, appearance)
-  }, [appearance])
+    applyAppearanceToDocument(pipWindow.document, appearance, customBackgroundUrl)
+  }, [appearance, customBackgroundUrl])
 
   useEffect(() => {
     if (!isActive) return
@@ -323,6 +340,7 @@ export function MiniTimerProvider({ children }: MiniTimerProviderProps) {
     stopwatch.status,
     stopwatch.elapsedMs,
     appearance,
+    customBackgroundUrl,
     renderPip,
   ])
 
@@ -347,7 +365,11 @@ export function MiniTimerProvider({ children }: MiniTimerProviderProps) {
 
       pipWindowRef.current = pipWindow
       pipWindow.document.title = 'Dayflow — таймер'
-      preparePipDocument(pipWindow.document, latestRef.current.appearance)
+      preparePipDocument(
+        pipWindow.document,
+        latestRef.current.appearance,
+        latestRef.current.customBackgroundUrl,
+      )
 
       const container = pipWindow.document.createElement('div')
       container.id = 'dayflow-pip-root'

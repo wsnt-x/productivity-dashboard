@@ -1,13 +1,14 @@
-import { Check, Image, Palette } from 'lucide-react'
-import type { CSSProperties } from 'react'
+import { Check, ImagePlus, Palette } from 'lucide-react'
+import { useRef, useState, type ChangeEvent, type CSSProperties } from 'react'
 
+import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useBackground } from '@/hooks/use-background'
 import { useClockProgress } from '@/hooks/use-clock-progress'
 import { useClockSize } from '@/hooks/use-clock-size'
 import { useClockTheme } from '@/hooks/use-clock-theme'
+import { useCustomBackground } from '@/hooks/use-custom-background'
 import { useTheme } from '@/hooks/use-theme'
-import { BACKGROUND_OPTIONS, type Background } from '@/lib/background'
 import {
   CLOCK_SIZE_MAX,
   CLOCK_SIZE_MIN,
@@ -44,27 +45,6 @@ function themePreviewStyle(theme: Theme): CSSProperties {
   }
 }
 
-function backgroundPreviewStyle(background: Background): CSSProperties {
-  if (background === 'glow') {
-    return {
-      backgroundColor: 'var(--background)',
-      backgroundImage:
-        'radial-gradient(60% 85% at 50% 0%, var(--bg-preview-glow), transparent 70%), radial-gradient(50% 60% at 90% 100%, var(--bg-preview-glow-2), transparent 70%)',
-    }
-  }
-
-  if (background === 'grid') {
-    return {
-      backgroundColor: 'var(--background)',
-      backgroundImage:
-        'linear-gradient(var(--bg-preview-line) 1px, transparent 1px), linear-gradient(90deg, var(--bg-preview-line) 1px, transparent 1px), radial-gradient(60% 85% at 50% 0%, var(--bg-preview-grid-glow), transparent 70%)',
-      backgroundSize: '14px 14px, 14px 14px, 100% 100%',
-    }
-  }
-
-  return { backgroundColor: 'var(--background)' }
-}
-
 function ClockPreview({ theme }: { theme: ClockTheme }) {
   if (theme === 'ring') {
     return (
@@ -99,8 +79,61 @@ export function AppearanceSettings() {
   const { clockTheme, setClockTheme } = useClockTheme()
   const { clockSize, setClockSize } = useClockSize()
   const { showProgressBar, setShowProgressBar } = useClockProgress()
+  const {
+    imageUrl: customBackgroundUrl,
+    isLoading: isCustomBackgroundLoading,
+    uploadBackground,
+    removeBackground,
+  } = useCustomBackground()
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const [backgroundError, setBackgroundError] = useState<string | null>(null)
+  const [isUploading, setIsUploading] = useState(false)
   const clockSizePercent =
     ((clockSize - CLOCK_SIZE_MIN) / (CLOCK_SIZE_MAX - CLOCK_SIZE_MIN)) * 100
+
+  function openBackgroundPicker() {
+    setBackgroundError(null)
+    fileInputRef.current?.click()
+  }
+
+  async function handleBackgroundFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+
+    setIsUploading(true)
+    setBackgroundError(null)
+    try {
+      await uploadBackground(file)
+      setBackground('custom')
+    } catch (error) {
+      setBackgroundError(
+        error instanceof Error ? error.message : 'Не удалось загрузить фон',
+      )
+    } finally {
+      setIsUploading(false)
+    }
+  }
+
+  async function handleRemoveBackground() {
+    setBackgroundError(null)
+    try {
+      await removeBackground()
+      setBackground('plain')
+    } catch (error) {
+      setBackgroundError(
+        error instanceof Error ? error.message : 'Не удалось удалить фон',
+      )
+    }
+  }
+
+  function handleCustomBackgroundClick() {
+    if (customBackgroundUrl) {
+      setBackground('custom')
+    } else {
+      openBackgroundPicker()
+    }
+  }
 
   return (
     <section
@@ -201,51 +234,141 @@ export function AppearanceSettings() {
         <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
           Фон
         </p>
-        <div role="group" aria-label="Фон оформления" className="grid gap-3 sm:grid-cols-3">
-          {BACKGROUND_OPTIONS.map((option) => {
-            const selected = option.id === background
+        <div role="group" aria-label="Фон оформления" className="grid gap-3 sm:grid-cols-2">
+          <button
+            type="button"
+            aria-pressed={background === 'plain'}
+            onClick={() => {
+              setBackground('plain')
+              setBackgroundError(null)
+            }}
+            className={cn(
+              optionCardClass,
+              background === 'plain'
+                ? 'border-primary bg-accent'
+                : 'border-border hover:bg-muted',
+            )}
+          >
+            <span
+              className="block h-16 w-full shrink-0 rounded-lg border border-border bg-background"
+              aria-hidden="true"
+            />
 
-            return (
-              <button
-                key={option.id}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => setBackground(option.id)}
+            <span className="flex items-start gap-2">
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="text-sm font-medium">Минимализм</span>
+                <span className="text-xs text-muted-foreground">
+                  Однотонный фон по умолчанию
+                </span>
+              </span>
+
+              <span
                 className={cn(
-                  optionCardClass,
-                  selected ? 'border-primary bg-accent' : 'border-border hover:bg-muted',
+                  'mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border',
+                  background === 'plain'
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border text-transparent',
                 )}
+                aria-hidden="true"
               >
-                <span
-                  className="block h-16 w-full shrink-0 rounded-lg border border-border"
-                  style={backgroundPreviewStyle(option.id)}
-                  aria-hidden="true"
-                />
+                <Check className="size-3" />
+              </span>
+            </span>
+          </button>
 
-                <span className="flex items-start gap-2">
-                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="text-sm font-medium">{option.label}</span>
-                    <span className="text-xs text-muted-foreground">
-                      {option.description}
-                    </span>
-                  </span>
+          <div
+            className={cn(
+              optionCardClass,
+              background === 'custom'
+                ? 'border-primary bg-accent'
+                : 'border-border hover:bg-muted',
+            )}
+          >
+            <button
+              type="button"
+              aria-pressed={background === 'custom'}
+              onClick={handleCustomBackgroundClick}
+              className="flex w-full flex-col gap-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              <span
+                className="relative flex h-16 w-full shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-background"
+                aria-hidden="true"
+              >
+                {customBackgroundUrl ? (
+                  <img
+                    src={customBackgroundUrl}
+                    alt=""
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <ImagePlus className="size-5 text-muted-foreground" />
+                )}
+              </span>
 
-                  <span
-                    className={cn(
-                      'mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border',
-                      selected
-                        ? 'border-primary bg-primary text-primary-foreground'
-                        : 'border-border text-transparent',
-                    )}
-                    aria-hidden="true"
-                  >
-                    <Check className="size-3" />
+              <span className="flex w-full items-start gap-2">
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="text-sm font-medium">Свой фон</span>
+                  <span className="text-xs text-muted-foreground">
+                    {isCustomBackgroundLoading
+                      ? 'Загрузка…'
+                      : customBackgroundUrl
+                        ? 'Изображение с устройства'
+                        : 'Загрузите изображение с устройства'}
                   </span>
                 </span>
-              </button>
-            )
-          })}
+
+                <span
+                  className={cn(
+                    'mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border',
+                    background === 'custom'
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border text-transparent',
+                  )}
+                  aria-hidden="true"
+                >
+                  <Check className="size-3" />
+                </span>
+              </span>
+            </button>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                onClick={openBackgroundPicker}
+                disabled={isUploading || isCustomBackgroundLoading}
+              >
+                {isUploading ? 'Загрузка…' : customBackgroundUrl ? 'Заменить' : 'Загрузить'}
+              </Button>
+              {customBackgroundUrl && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="xs"
+                  onClick={() => void handleRemoveBackground()}
+                >
+                  Убрать
+                </Button>
+              )}
+            </div>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(event) => void handleBackgroundFile(event)}
+              aria-label="Файл фона"
+            />
+          </div>
         </div>
+
+        {backgroundError && (
+          <p role="alert" className="text-xs font-medium text-destructive-strong">
+            {backgroundError}
+          </p>
+        )}
       </div>
 
       <div className="mt-5 flex flex-col gap-2">
@@ -343,11 +466,6 @@ export function AppearanceSettings() {
           </span>
         </label>
       </div>
-
-      <p className="mt-4 flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Image className="size-3.5" aria-hidden="true" />
-        Фон работает и с тёмной, и с белыми темами.
-      </p>
     </section>
   )
 }

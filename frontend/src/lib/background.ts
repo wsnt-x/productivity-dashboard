@@ -1,4 +1,4 @@
-export const BACKGROUNDS = ['plain', 'glow', 'grid'] as const
+export const BACKGROUNDS = ['plain', 'custom'] as const
 export type Background = (typeof BACKGROUNDS)[number]
 
 export const BACKGROUND_STORAGE_KEY = 'dayflow.background.v1'
@@ -16,14 +16,9 @@ export const BACKGROUND_OPTIONS: BackgroundOption[] = [
     description: 'Однотонный фон по умолчанию',
   },
   {
-    id: 'glow',
-    label: 'Сияние',
-    description: 'Тестовый фон: мягкое нейтральное свечение',
-  },
-  {
-    id: 'grid',
-    label: 'Сетка',
-    description: 'Тестовый фон: тонкая сетка с подсветкой',
+    id: 'custom',
+    label: 'Свой фон',
+    description: 'Изображение с устройства',
   },
 ]
 
