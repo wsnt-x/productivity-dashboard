@@ -9,12 +9,12 @@ import {
   Settings,
 } from 'lucide-react'
 import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
 
 import { ExtensionInstallHint } from '@/components/extension/extension-install-hint'
 import { FocusPlanList } from '@/components/pomodoro/focus-plan-list'
 import { ResetTimerDialog } from '@/components/pomodoro/reset-timer-dialog'
-import { Button, buttonVariants } from '@/components/ui/button'
+import { SettingsDrawer } from '@/components/settings/settings-drawer'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useMiniTimer } from '@/hooks/use-mini-timer'
 import { usePomodoro } from '@/hooks/use-pomodoro'
@@ -52,6 +52,7 @@ export function FocusPage() {
   const [isFullscreen, setFullscreen] = useState(false)
   const [newTaskTitle, setNewTaskTitle] = useState('')
   const [isResetDialogOpen, setResetDialogOpen] = useState(false)
+  const [isSettingsOpen, setSettingsOpen] = useState(false)
 
   const activeTasks = tasks.filter((task) => task.status !== 'completed')
   const planTasks = timer.taskIds
@@ -344,18 +345,19 @@ export function FocusPage() {
           {isFullscreen ? <Minimize2 className="size-5" /> : <Maximize2 className="size-5" />}
         </Button>
 
-        <Link
-          to="/settings"
+        <Button
+          variant="outline"
+          size="icon-lg"
+          className="size-10 rounded-full bg-card shadow-lg"
+          onClick={() => setSettingsOpen(true)}
           aria-label="Настройки Pomodoro"
           title="Настройки Pomodoro"
-          className={cn(
-            buttonVariants({ variant: 'outline', size: 'icon-lg' }),
-            'size-10 rounded-full bg-card shadow-lg',
-          )}
         >
           <Settings className="size-5" />
-        </Link>
+        </Button>
       </div>
+
+      <SettingsDrawer open={isSettingsOpen} onOpenChange={setSettingsOpen} />
 
       {DevTesterMenu && (
         <Suspense fallback={null}>
