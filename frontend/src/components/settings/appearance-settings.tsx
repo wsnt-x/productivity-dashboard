@@ -4,9 +4,15 @@ import type { CSSProperties } from 'react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useBackground } from '@/hooks/use-background'
 import { useClockProgress } from '@/hooks/use-clock-progress'
+import { useClockSize } from '@/hooks/use-clock-size'
 import { useClockTheme } from '@/hooks/use-clock-theme'
 import { useTheme } from '@/hooks/use-theme'
 import { BACKGROUND_OPTIONS, type Background } from '@/lib/background'
+import {
+  CLOCK_SIZE_MAX,
+  CLOCK_SIZE_MIN,
+  CLOCK_SIZE_STEP,
+} from '@/lib/clock-size'
 import { CLOCK_THEME_OPTIONS, type ClockTheme } from '@/lib/clock-theme'
 import { THEME_OPTIONS, type Theme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
@@ -97,7 +103,10 @@ export function AppearanceSettings() {
   const { theme, setTheme } = useTheme()
   const { background, setBackground } = useBackground()
   const { clockTheme, setClockTheme } = useClockTheme()
+  const { clockSize, setClockSize } = useClockSize()
   const { showProgressBar, setShowProgressBar } = useClockProgress()
+  const clockSizePercent =
+    ((clockSize - CLOCK_SIZE_MIN) / (CLOCK_SIZE_MAX - CLOCK_SIZE_MIN)) * 100
 
   return (
     <section
@@ -296,20 +305,50 @@ export function AppearanceSettings() {
           })}
         </div>
 
-        <label htmlFor="show-progress-bar" className="mt-2 flex items-start gap-2 text-sm">
-          <Checkbox
-            id="show-progress-bar"
-            className="mt-0.5"
-            checked={showProgressBar}
-            onCheckedChange={(checked) => setShowProgressBar(checked)}
-          />
-          <span>
-            Показывать прогресс-бар
-            <span className="block text-xs text-muted-foreground">
-              Полоса прогресса текущего интервала под часами.
+        <div className="mt-2 flex flex-col gap-3">
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between gap-3">
+              <label htmlFor="clock-size" className="text-sm font-medium">
+                Размер часов
+              </label>
+              <span className="text-xs tabular-nums text-muted-foreground">
+                {clockSize}%
+              </span>
+            </div>
+            <input
+              id="clock-size"
+              type="range"
+              min={CLOCK_SIZE_MIN}
+              max={CLOCK_SIZE_MAX}
+              step={CLOCK_SIZE_STEP}
+              value={clockSize}
+              onChange={(event) => setClockSize(Number(event.target.value))}
+              className="range-slider"
+              style={{
+                background: `linear-gradient(to right, var(--primary) ${clockSizePercent}%, var(--border) ${clockSizePercent}%)`,
+              }}
+              aria-label="Размер часов"
+            />
+          </div>
+
+          <label
+            htmlFor="show-progress-bar"
+            className="flex items-start gap-2 text-sm"
+          >
+            <Checkbox
+              id="show-progress-bar"
+              className="mt-0.5"
+              checked={showProgressBar}
+              onCheckedChange={(checked) => setShowProgressBar(checked)}
+            />
+            <span>
+              Показывать прогресс-бар
+              <span className="block text-xs text-muted-foreground">
+                Полоса прогресса текущего интервала под часами.
+              </span>
             </span>
-          </span>
-        </label>
+          </label>
+        </div>
       </div>
 
       <p className="mt-4 flex items-center gap-1.5 text-xs text-muted-foreground">

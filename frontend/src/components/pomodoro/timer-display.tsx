@@ -7,25 +7,40 @@ type TimerDisplayProps = {
   clockTheme: ClockTheme
   remainingMs: number
   progress: number
+  /** Scale factor for the clock size preference (1 = 100%). */
+  sizeScale?: number
   compact?: boolean
+}
+
+function scaled(value: number, scale: number): number {
+  return Number((value * scale).toFixed(2))
 }
 
 export function TimerDisplay({
   clockTheme,
   remainingMs,
   progress,
+  sizeScale = 1,
   compact = false,
 }: TimerDisplayProps) {
   const value = formatClock(remainingMs)
+  const scale = Math.min(1.3, Math.max(0.7, sizeScale))
 
   if (clockTheme === 'ring') {
+    const ringSize = Math.min(
+      compact ? 224 : 340,
+      Math.round((compact ? 184 : 276) * scale),
+    )
+
     return (
-      <PomodoroRing progress={progress} size={compact ? 184 : 276}>
+      <PomodoroRing progress={progress} size={ringSize}>
         <p
-          className={cn(
-            'font-bold tracking-tight tabular-nums',
-            compact ? 'text-4xl' : 'text-5xl sm:text-6xl',
-          )}
+          className="font-bold tracking-tight tabular-nums"
+          style={{
+            fontSize: compact
+              ? `${scaled(2.25, scale)}rem`
+              : `clamp(${scaled(3, scale)}rem, ${scaled(4, scale)}vw, ${scaled(3.75, scale)}rem)`,
+          }}
         >
           {value}
         </p>
@@ -42,10 +57,12 @@ export function TimerDisplay({
         )}
       >
         <p
-          className={cn(
-            'font-mono leading-none font-semibold tracking-wider tabular-nums',
-            compact ? 'text-4xl' : 'text-[clamp(3rem,9vw,5rem)]',
-          )}
+          className="font-mono leading-none font-semibold tracking-wider tabular-nums"
+          style={{
+            fontSize: compact
+              ? `${scaled(2.25, scale)}rem`
+              : `clamp(${scaled(3, scale)}rem, ${scaled(9, scale)}vw, ${scaled(5, scale)}rem)`,
+          }}
         >
           {value}
         </p>
@@ -56,10 +73,12 @@ export function TimerDisplay({
   if (clockTheme === 'thin') {
     return (
       <p
-        className={cn(
-          'leading-none font-extralight tracking-wide tabular-nums',
-          compact ? 'text-5xl' : 'text-[clamp(4.25rem,12vw,7.25rem)]',
-        )}
+        className="leading-none font-extralight tracking-wide tabular-nums"
+        style={{
+          fontSize: compact
+            ? `${scaled(3, scale)}rem`
+            : `clamp(${scaled(4.25, scale)}rem, ${scaled(12, scale)}vw, ${scaled(7.25, scale)}rem)`,
+        }}
       >
         {value}
       </p>
@@ -68,10 +87,12 @@ export function TimerDisplay({
 
   return (
     <p
-      className={cn(
-        'leading-none font-bold tracking-tight tabular-nums',
-        compact ? 'text-5xl' : 'text-[clamp(4rem,11vw,6.75rem)]',
-      )}
+      className="leading-none font-bold tracking-tight tabular-nums"
+      style={{
+        fontSize: compact
+          ? `${scaled(3, scale)}rem`
+          : `clamp(${scaled(4, scale)}rem, ${scaled(11, scale)}vw, ${scaled(6.75, scale)}rem)`,
+      }}
     >
       {value}
     </p>

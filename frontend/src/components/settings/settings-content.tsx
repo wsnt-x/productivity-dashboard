@@ -321,7 +321,7 @@ export function SettingsContent() {
                     onChange={(event) =>
                       updatePreferences({ soundVolume: Number(event.target.value) })
                     }
-                    className="volume-slider"
+                    className="range-slider"
                     style={{
                       background: `linear-gradient(to right, var(--primary) ${preferences.soundVolume}%, var(--border) ${preferences.soundVolume}%)`,
                     }}

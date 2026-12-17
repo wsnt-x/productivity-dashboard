@@ -20,6 +20,14 @@
       clock = 'minimal'
     }
     document.documentElement.dataset.clock = clock
+
+    var clockSize = Number(window.localStorage.getItem('dayflow.clock-size.v1'))
+    if (!Number.isFinite(clockSize) || clockSize < 70 || clockSize > 130) {
+      clockSize = 100
+    }
+    document.documentElement.dataset.clockSize = String(
+      Math.min(130, Math.max(70, Math.round(clockSize / 5) * 5)),
+    )
   } catch {
     // Storage can be unavailable; the default dark minimalist theme still works.
   }

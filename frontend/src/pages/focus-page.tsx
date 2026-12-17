@@ -21,6 +21,7 @@ import { SettingsDrawer } from '@/components/settings/settings-drawer'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useClockProgress } from '@/hooks/use-clock-progress'
+import { useClockSize } from '@/hooks/use-clock-size'
 import { useClockTheme } from '@/hooks/use-clock-theme'
 import { useMiniTimer } from '@/hooks/use-mini-timer'
 import { usePomodoro } from '@/hooks/use-pomodoro'
@@ -52,6 +53,7 @@ export function FocusPage() {
   } = usePomodoro()
   const { tasks, toggleTask, createTask, deleteTask } = useTasks()
   const { clockTheme } = useClockTheme()
+  const { clockSize } = useClockSize()
   const { showProgressBar } = useClockProgress()
   const {
     supported: pipSupported,
@@ -221,6 +223,7 @@ export function FocusPage() {
             clockTheme={clockTheme}
             remainingMs={remainingMs}
             progress={progress}
+            sizeScale={clockSize / 100}
           />
 
           {showProgressBar && (

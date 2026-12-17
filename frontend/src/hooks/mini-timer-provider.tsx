@@ -5,6 +5,7 @@ import { MiniTimerWindow } from '@/components/pomodoro/mini-timer-window'
 import { MiniTimerContext, type MiniTimerContextValue } from '@/hooks/use-mini-timer'
 import { usePomodoro } from '@/hooks/use-pomodoro'
 import { isBackground, type Background } from '@/lib/background'
+import { normalizeClockSize } from '@/lib/clock-size'
 import { isClockTheme, type ClockTheme } from '@/lib/clock-theme'
 import { PHASE_LABELS } from '@/lib/pomodoro'
 import { isTheme, type Theme } from '@/lib/theme'
@@ -29,6 +30,7 @@ type PipAppearance = {
   theme: Theme
   background: Background
   clock: ClockTheme
+  clockSize: number
   progressBar: boolean
 }
 
@@ -43,6 +45,7 @@ function readAppearance(): PipAppearance {
     theme: isTheme(root.dataset.theme) ? root.dataset.theme : 'dark',
     background: isBackground(root.dataset.background) ? root.dataset.background : 'plain',
     clock: isClockTheme(root.dataset.clock) ? root.dataset.clock : 'minimal',
+    clockSize: normalizeClockSize(root.dataset.clockSize),
     progressBar: root.dataset.progressBar === 'on',
   }
 }
@@ -52,6 +55,7 @@ function applyAppearanceToDocument(target: Document, appearance: PipAppearance):
   root.dataset.theme = appearance.theme
   root.dataset.background = appearance.background
   root.dataset.clock = appearance.clock
+  root.dataset.clockSize = String(appearance.clockSize)
   root.dataset.progressBar = appearance.progressBar ? 'on' : 'off'
   root.style.colorScheme = appearance.theme === 'dark' ? 'dark' : 'light'
 }
@@ -138,6 +142,7 @@ export function MiniTimerProvider({ children }: MiniTimerProviderProps) {
         current.theme === next.theme &&
         current.background === next.background &&
         current.clock === next.clock &&
+        current.clockSize === next.clockSize &&
         current.progressBar === next.progressBar
           ? current
           : next,
@@ -147,7 +152,13 @@ export function MiniTimerProvider({ children }: MiniTimerProviderProps) {
     const observer = new MutationObserver(update)
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ['data-theme', 'data-background', 'data-clock', 'data-progress-bar'],
+      attributeFilter: [
+        'data-theme',
+        'data-background',
+        'data-clock',
+        'data-clock-size',
+        'data-progress-bar',
+      ],
     })
     return () => observer.disconnect()
   }, [])
@@ -193,6 +204,7 @@ export function MiniTimerProvider({ children }: MiniTimerProviderProps) {
         remainingMs={latest.remainingMs}
         progress={latest.progress}
         clockTheme={latest.appearance.clock}
+        clockSize={latest.appearance.clockSize}
         showProgressBar={latest.appearance.progressBar}
         onStart={latest.start}
         onPause={latest.pause}

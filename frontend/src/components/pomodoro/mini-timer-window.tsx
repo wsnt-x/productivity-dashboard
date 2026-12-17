@@ -10,6 +10,7 @@ type MiniTimerWindowProps = {
   remainingMs: number
   progress: number
   clockTheme: ClockTheme
+  clockSize: number
   showProgressBar: boolean
   onStart: () => void
   onPause: () => void
@@ -31,6 +32,7 @@ export function MiniTimerWindow({
   remainingMs,
   progress,
   clockTheme,
+  clockSize,
   showProgressBar,
   onStart,
   onPause,
@@ -52,6 +54,7 @@ export function MiniTimerWindow({
           clockTheme={clockTheme}
           remainingMs={remainingMs}
           progress={progress}
+          sizeScale={clockSize / 100}
           compact
         />
 
