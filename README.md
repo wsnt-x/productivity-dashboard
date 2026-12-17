@@ -140,7 +140,7 @@ flowchart LR
 
 - **Сайт:** <https://dayflowfocus.vercel.app>
 - **Backend:** FastAPI на Vercel, база — Neon Postgres
-- **Расширение:** ZIP по адресу [`/dayflow-focus-blocker.zip`](https://dayflowfocus.vercel.app/dayflow-focus-blocker.zip), версия `0.3.4`
+- **Расширение:** ZIP по адресу [`/dayflow-focus-blocker.zip`](https://dayflowfocus.vercel.app/dayflow-focus-blocker.zip), версия `0.3.5`
 
 Frontend проксирует `/api/*` на отдельный backend через `frontend/vercel.json`. Для локальной разработки Vite проксирует `/api` на `127.0.0.1:8000`.
 

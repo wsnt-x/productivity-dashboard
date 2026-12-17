@@ -6,7 +6,7 @@
     <img alt="Manifest V3" src="https://img.shields.io/badge/Manifest-V3-18181B?style=flat-square" />
     <img alt="Chrome 121+" src="https://img.shields.io/badge/Chrome-121%2B-18181B?style=flat-square&logo=googlechrome&logoColor=white" />
     <img alt="Firefox 121+" src="https://img.shields.io/badge/Firefox-121%2B-18181B?style=flat-square&logo=firefox&logoColor=white" />
-    <img alt="Version 0.3.4" src="https://img.shields.io/badge/version-0.3.4-18181B?style=flat-square" />
+    <img alt="Version 0.3.5" src="https://img.shields.io/badge/version-0.3.5-18181B?style=flat-square" />
     <img alt="Always dark" src="https://img.shields.io/badge/theme-always_dark-18181B?style=flat-square" />
   </p>
 </div>
@@ -77,7 +77,8 @@ flowchart LR
 - Сайт отправляет `PING` для проверки установки, `START_FOCUS` с `endTime`, списком доменов и адресом приложения, а также `STOP_FOCUS` при паузе, сбросе или завершении фокуса.
 - `content-script.js` работает только на доменах Dayflow (`localhost`, `127.0.0.1`, `dayflowfocus.vercel.app`) и пересылает сообщения в background.
 - `background.js` нормализует домены (`https://www.YouTube.com/watch` → `youtube.com`), обновляет динамические правила `declarativeNetRequest`, переводит уже открытые подходящие вкладки на `blocked.html` и ставит `alarm` на `endTime`.
-- В `blocked.js` остаётся только логика домена, сессии и таймера. Тема не читается ни из URL, ни из `storage`: `blocked.css` содержит единственную тёмную палитру в `:root`.
+- В `blocked.js` остаётся логика домена, сессии, таймера и возврата в Dayflow. Тема не читается ни из URL, ни из `storage`: `blocked.css` содержит единственную тёмную палитру в `:root`.
+- Кнопка «Вернуться в Dayflow» закрывает вкладку блокировки, переключает фокус на уже открытую вкладку таймера и не создаёт вторую вкладку с Dayflow. Если открытой вкладки нет, Dayflow открывается в текущей вкладке.
 
 ### Кроссбраузерность
 
@@ -96,6 +97,7 @@ flowchart LR
 | `background.js` | Правила блокировки, сессия, `alarms`, обработка сообщений |
 | `content-script.js` | Мост `postMessage` ↔ `runtime.sendMessage` |
 | `blocked.html` / `blocked.css` / `blocked.js` | Страница блокировки в единой тёмной теме |
+| `icon.svg` | Иконка приложения для вкладки и бренда на странице блокировки |
 | `scripts/zip-extension.mjs` | Сборка ZIP без внешних зависимостей |
 | `tests/extension.test.mjs` | Тесты background и content-script |
 
