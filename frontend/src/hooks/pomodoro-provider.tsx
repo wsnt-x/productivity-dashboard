@@ -92,13 +92,21 @@ function PomodoroStateProvider({
   const [settings, setSettings] = useState<PomodoroSettings>(initialSettings)
   const [preferences, setPreferences] = useState<PomodoroPreferences>(loadPomodoroPreferences)
   const [recovered] = useState(() => {
-    const initialPreferences = loadPomodoroPreferences()
-    return recoverTimer(
-      loadTimer(),
-      initialSettings,
-      Date.now(),
-      initialPreferences.autoStartNextPhase,
-    )
+    const nowMs = Date.now()
+    // Reloading the page must not resume or auto-start the countdown.
+    const result = recoverTimer(loadTimer(), initialSettings, nowMs, false)
+    if (result.timer.status !== 'running') return result
+
+    const timer: PomodoroTimerState = {
+      ...result.timer,
+      status: 'paused',
+      remainingMs:
+        result.timer.endsAt !== null
+          ? Math.max(0, result.timer.endsAt - nowMs)
+          : result.timer.remainingMs,
+      endsAt: null,
+    }
+    return { ...result, timer }
   })
   const [timer, setTimer] = useState<PomodoroTimerState>(recovered.timer)
   const [sessions, setSessions] = useState<PomodoroSession[]>(() =>
@@ -242,39 +250,34 @@ function PomodoroStateProvider({
   }, [settings])
 
   const restartCurrentTimer = useCallback(() => {
-    primePomodoroSound()
-    const nowMs = Date.now()
-    setNow(nowMs)
     setTimer((current) => {
       const duration = phaseDurationMs(current.phase, settings)
       return {
         ...current,
-        status: 'running',
-        endsAt: nowMs + duration,
+        status: 'idle',
+        endsAt: null,
         remainingMs: duration,
         durationMs: duration,
-        startedAt: nowMs,
+        startedAt: null,
       }
     })
   }, [settings])
 
   const restartSession = useCallback(
     (taskIds: string[]) => {
-      primePomodoroSound()
-      const nowMs = Date.now()
       const duration = phaseDurationMs('focus', settings)
-      setNow(nowMs)
-      setTimer({
+      const next: PomodoroTimerState = {
         phase: 'focus',
-        status: 'running',
-        endsAt: nowMs + duration,
+        status: 'idle',
+        endsAt: null,
         remainingMs: duration,
         durationMs: duration,
-        startedAt: nowMs,
+        startedAt: null,
         taskIds: Array.from(new Set(taskIds)),
         taskIndex: 0,
         focusStreak: 0,
-      })
+      }
+      setTimer(next)
     },
     [settings],
   )
