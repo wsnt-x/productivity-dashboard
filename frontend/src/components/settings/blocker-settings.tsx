@@ -1,9 +1,9 @@
 import { format, parseISO } from 'date-fns'
-import { Globe, ShieldCheck, Trash2 } from 'lucide-react'
+import { Download, Globe, ShieldCheck, Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 
 import { ExtensionInstallHint } from '@/components/extension/extension-install-hint'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { useBlocker } from '@/hooks/use-blocker'
@@ -50,18 +50,28 @@ export function BlockerSettings() {
       aria-labelledby="blocker-settings-heading"
       className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5"
     >
-      <div className="flex flex-col gap-1">
-        <h2
-          id="blocker-settings-heading"
-          className="flex items-center gap-1.5 text-sm font-semibold"
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h2
+            id="blocker-settings-heading"
+            className="flex items-center gap-1.5 text-sm font-semibold"
+          >
+            <ShieldCheck className="size-4 text-primary" aria-hidden="true" />
+            Блокировка отвлекающих сайтов
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Сайты из списка блокируются расширением-компаньоном, пока включён режим
+            блокировки или идёт сессия Pomodoro — включая перерывы.
+          </p>
+        </div>
+        <a
+          href="/dayflow-focus-blocker.zip"
+          download="dayflow-focus-blocker.zip"
+          className={buttonVariants({ variant: 'outline', size: 'sm' })}
         >
-          <ShieldCheck className="size-4 text-primary" aria-hidden="true" />
-          Блокировка отвлекающих сайтов
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          Сайты из списка блокируются расширением-компаньоном, пока включён режим
-          блокировки или идёт сессия Pomodoro — включая перерывы.
-        </p>
+          <Download />
+          Скачать расширение
+        </a>
       </div>
 
       {state ? (
