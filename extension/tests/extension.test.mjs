@@ -28,7 +28,7 @@ function createBackgroundHarness() {
   const chrome = {
     runtime: {
       getURL: (path) => `chrome-extension://test/${path}`,
-      getManifest: () => ({ version: '0.3.2' }),
+      getManifest: () => ({ version: '0.3.3' }),
       onMessage: { addListener: (handler) => (messageHandler = handler) },
       onInstalled: { addListener: () => {} },
       onStartup: { addListener: () => {} },
@@ -103,7 +103,7 @@ function createBackgroundHarness() {
 test('manifest activates the extension on the deployed Dayflow domain', () => {
   const matches = manifest.content_scripts[0].matches
 
-  assert.equal(manifest.version, '0.3.2')
+  assert.equal(manifest.version, '0.3.3')
   assert.ok(matches.includes('https://dayflowfocus.vercel.app/*'))
   assert.ok(matches.includes('http://localhost/*'))
 })
@@ -151,7 +151,7 @@ test('background ignores theme values so redirects always stay theme-free', asyn
 
   const ping = await harness.send({ type: 'PING' })
   assert.equal(ping.ok, true)
-  assert.equal(ping.version, '0.3.2')
+  assert.equal(ping.version, '0.3.3')
   assert.equal(ping.theme, undefined)
 
   const first = await harness.send({
@@ -296,7 +296,7 @@ test('content script bridges postMessage to the background script', async () => 
       lastError: undefined,
       sendMessage: (message, callback) => {
         backgroundMessage = message
-        callback({ ok: true, version: '0.3.2' })
+        callback({ ok: true, version: '0.3.3' })
       },
     },
   }

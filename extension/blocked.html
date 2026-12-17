@@ -9,65 +9,69 @@
     <link rel="stylesheet" href="blocked.css" />
   </head>
   <body>
-    <main class="card">
-      <header class="brand">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 64 64">
-            <defs>
-              <linearGradient id="brand-bg" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#34343A" />
-                <stop offset="0.48" stop-color="#1C1C1F" />
-                <stop offset="1" stop-color="#09090B" />
-              </linearGradient>
-              <linearGradient id="brand-rim" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.36" />
-                <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.06" />
-              </linearGradient>
-              <mask id="brand-moon" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
-                <circle cx="32.5" cy="33.2" r="16.3" fill="#FFFFFF" />
-                <circle cx="48" cy="16.5" r="20.5" fill="#000000" />
-              </mask>
-            </defs>
-            <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.75" fill="url(#brand-bg)" />
-            <rect
-              x="1.5"
-              y="1.5"
-              width="61"
-              height="61"
-              rx="14"
-              fill="none"
-              stroke="url(#brand-rim)"
-              stroke-width="1.5"
-            />
-            <circle cx="32.5" cy="33.2" r="16.3" fill="#F4F4F5" mask="url(#brand-moon)" />
-          </svg>
+    <div class="page">
+      <header class="topbar">
+        <span class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 64 64">
+              <defs>
+                <linearGradient id="brand-bg" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#34343A" />
+                  <stop offset="0.48" stop-color="#1C1C1F" />
+                  <stop offset="1" stop-color="#09090B" />
+                </linearGradient>
+                <linearGradient id="brand-rim" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.36" />
+                  <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.06" />
+                </linearGradient>
+                <mask id="brand-moon" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+                  <circle cx="32.5" cy="33.2" r="16.3" fill="#FFFFFF" />
+                  <circle cx="48" cy="16.5" r="20.5" fill="#000000" />
+                </mask>
+              </defs>
+              <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.75" fill="url(#brand-bg)" />
+              <rect
+                x="1.5"
+                y="1.5"
+                width="61"
+                height="61"
+                rx="14"
+                fill="none"
+                stroke="url(#brand-rim)"
+                stroke-width="1.5"
+              />
+              <circle cx="32.5" cy="33.2" r="16.3" fill="#F4F4F5" mask="url(#brand-moon)" />
+            </svg>
+          </span>
+          <span class="brand-name">Dayflow</span>
         </span>
-        <span class="brand-name">Dayflow</span>
         <span class="badge">Фокус</span>
       </header>
 
-      <h1>Сайт заблокирован</h1>
-      <p class="lead">
-        <strong id="domain">Этот сайт</strong> входит в список отвлекающих. Вернитесь к
-        текущей задаче — блокировка снимется автоматически.
-      </p>
+      <main class="content">
+        <h1>Сайт заблокирован</h1>
+        <p class="lead">
+          <strong id="domain">Этот сайт</strong> входит в список отвлекающих. Вернитесь к
+          текущей задаче — блокировка снимется автоматически.
+        </p>
 
-      <section class="timer" aria-live="polite">
-        <p id="countdown-label" class="timer-label">До конца сессии</p>
-        <p id="countdown" class="countdown">--:--</p>
-      </section>
+        <section class="timer" aria-live="polite">
+          <p id="countdown" class="countdown">--:--</p>
+          <p id="countdown-label" class="timer-label">До конца сессии</p>
+        </section>
 
-      <div class="actions">
-        <a id="return-link" class="button" href="https://dayflowfocus.vercel.app/">
-          Вернуться в Dayflow
-        </a>
-        <button id="back" class="button secondary" type="button">Назад</button>
-      </div>
+        <div class="actions">
+          <a id="return-link" class="button primary" href="https://dayflowfocus.vercel.app/">
+            Вернуться в Dayflow
+          </a>
+          <button id="back" class="button secondary" type="button">Назад</button>
+        </div>
 
-      <p class="hint">
-        Список доменов и длительность сессии настраиваются в Dayflow → Настройки.
-        Расширение не имеет собственных настроек.
-      </p>
-    </main>
+        <p class="hint">
+          Список доменов и длительность сессии настраиваются в Dayflow → Настройки.
+          Расширение не имеет собственных настроек.
+        </p>
+      </main>
+    </div>
   </body>
 </html>
