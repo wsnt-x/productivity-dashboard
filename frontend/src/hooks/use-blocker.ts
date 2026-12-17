@@ -3,7 +3,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   activateBlocker,
   createBlockedSite,
-  deactivateBlocker,
   deleteBlockedSite,
   fetchBlockerState,
   fetchBlockedSites,
@@ -14,7 +13,7 @@ import {
   BLOCKER_SITES_QUERY_KEY,
   BLOCKER_STATE_QUERY_KEY,
 } from '@/lib/query-keys'
-import type { BlockerActivation, BlockerSource } from '@/lib/blocker'
+import type { BlockerActivation } from '@/lib/blocker'
 
 export function useBlocker() {
   const queryClient = useQueryClient()
@@ -52,12 +51,6 @@ export function useBlocker() {
       void queryClient.invalidateQueries({ queryKey: BLOCKER_STATE_QUERY_KEY })
     },
   })
-  const deactivate = useMutation({
-    mutationFn: (source?: BlockerSource) => deactivateBlocker(source),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: BLOCKER_STATE_QUERY_KEY })
-    },
-  })
   const updateSettings = useMutation({
     mutationFn: updateBlockerSettings,
     onSuccess: () => {
@@ -74,7 +67,6 @@ export function useBlocker() {
     toggleSite,
     removeSite,
     activate,
-    deactivate,
     updateSettings,
   }
 }

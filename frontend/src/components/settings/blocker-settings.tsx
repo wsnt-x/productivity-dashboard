@@ -11,8 +11,7 @@ import { useBlocker } from '@/hooks/use-blocker'
 const QUICK_BLOCK_MINUTES = [15, 30, 60]
 
 export function BlockerSettings() {
-  const { sites, state, addSite, toggleSite, removeSite, activate, deactivate, updateSettings } =
-    useBlocker()
+  const { sites, state, addSite, toggleSite, removeSite, activate, updateSettings } = useBlocker()
   const [domain, setDomain] = useState('')
   const [error, setError] = useState<string | null>(null)
 
@@ -36,13 +35,6 @@ export function BlockerSettings() {
       { minutes, source: 'manual' },
       { onError: (mutationError) => setError(mutationError.message) },
     )
-  }
-
-  function handleDeactivate() {
-    setError(null)
-    deactivate.mutate(undefined, {
-      onError: (mutationError) => setError(mutationError.message),
-    })
   }
 
   return (
@@ -129,11 +121,6 @@ export function BlockerSettings() {
             {minutes} мин
           </Button>
         ))}
-        {isActive && (
-          <Button variant="ghost" size="sm" disabled={deactivate.isPending} onClick={handleDeactivate}>
-            Остановить
-          </Button>
-        )}
       </div>
 
       <div className="flex flex-col gap-2">
