@@ -14,7 +14,6 @@ import { Link } from 'react-router-dom'
 
 import { ExtensionInstallHint } from '@/components/extension/extension-install-hint'
 import { FocusPlanList } from '@/components/pomodoro/focus-plan-list'
-import { PomodoroRing } from '@/components/pomodoro/pomodoro-ring'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useMiniTimer } from '@/hooks/use-mini-timer'
@@ -32,7 +31,6 @@ export function FocusPage() {
     settings,
     timer,
     remainingMs,
-    progress,
     todayFocus,
     start,
     pause,
@@ -164,6 +162,15 @@ export function FocusPage() {
           ? 'Идёт сессия концентрации'
           : 'Время отдохнуть'
         : 'Готово к старту'
+  const startLabel =
+    timer.phase === 'focus'
+      ? timer.focusStreak > 0
+        ? 'Продолжить блок'
+        : 'Начать блок'
+      : 'Начать перерыв'
+  const timerButtonClass =
+    'size-14 rounded-2xl bg-secondary p-0 text-foreground hover:bg-accent sm:size-16'
+  const timerIconClass = 'size-6 sm:size-7'
 
   return (
     <div className="flex min-h-svh flex-col">
@@ -182,71 +189,97 @@ export function FocusPage() {
       </header>
 
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 pb-10">
-        <div className="flex flex-1 flex-col items-center justify-center gap-7 py-6">
+        <div className="flex flex-1 flex-col items-center justify-center gap-6 py-6">
           <h1 className="sr-only">Таймер фокуса</h1>
 
-          <PomodoroRing progress={progress} size={272}>
-            <p className="text-5xl font-semibold tabular-nums">{formatClock(remainingMs)}</p>
+          <div className="flex flex-col items-center gap-2">
+            <p className="text-[clamp(4.5rem,13vw,7.5rem)] leading-none font-bold tracking-tight tabular-nums">
+              {formatClock(remainingMs)}
+            </p>
             <p className="text-xs text-muted-foreground">{statusLabel}</p>
-          </PomodoroRing>
+          </div>
 
-          <div className="flex flex-col items-center gap-3">
-            <div className="flex flex-wrap items-center justify-center gap-2">
+          <div className="flex flex-col items-center gap-4">
+            <div className="flex flex-wrap items-center justify-center gap-3">
               {timer.status === 'running' ? (
-                <Button size="lg" className="h-10 px-5" onClick={pause}>
-                  <Pause />
-                  Пауза
+                <Button
+                  variant="secondary"
+                  size="icon-lg"
+                  className={timerButtonClass}
+                  onClick={pause}
+                  aria-label="Пауза"
+                  title="Пауза"
+                >
+                  <Pause className={timerIconClass} />
                 </Button>
               ) : timer.status === 'paused' ? (
-                <Button size="lg" className="h-10 px-5" onClick={resume}>
-                  <Play />
-                  Продолжить
+                <Button
+                  variant="secondary"
+                  size="icon-lg"
+                  className={timerButtonClass}
+                  onClick={resume}
+                  aria-label="Продолжить"
+                  title="Продолжить"
+                >
+                  <Play className={timerIconClass} />
                 </Button>
               ) : (
-                <Button size="lg" className="h-10 px-5" onClick={handleStart}>
-                  <Play />
-                  {timer.phase === 'focus'
-                    ? timer.focusStreak > 0
-                      ? 'Продолжить блок'
-                      : 'Начать блок'
-                    : 'Начать перерыв'}
+                <Button
+                  variant="secondary"
+                  size="icon-lg"
+                  className={timerButtonClass}
+                  onClick={handleStart}
+                  aria-label={startLabel}
+                  title={startLabel}
+                >
+                  <Play className={timerIconClass} />
                 </Button>
               )}
 
               <Button
-                variant="outline"
-                size="lg"
-                className="h-10"
+                variant="secondary"
+                size="icon-lg"
+                className={timerButtonClass}
                 onClick={reset}
                 disabled={isIdle && remainingMs === timer.durationMs}
+                aria-label="Сброс"
+                title="Сброс"
               >
-                <RotateCcw />
-                Сброс
+                <RotateCcw className={timerIconClass} />
               </Button>
 
+              {pipSupported && (
+                <Button
+                  variant="secondary"
+                  size="icon-lg"
+                  className={cn(
+                    timerButtonClass,
+                    pipActive && 'ring-2 ring-primary ring-offset-2 ring-offset-background',
+                  )}
+                  onClick={() => void openMiniTimer()}
+                  aria-label={
+                    pipActive ? 'Перейти к плавающему таймеру' : 'Открыть плавающий таймер'
+                  }
+                  aria-pressed={pipActive}
+                  title={pipActive ? 'Перейти к плавающему таймеру' : 'Плавающий таймер'}
+                >
+                  <PictureInPicture2 className={timerIconClass} />
+                </Button>
+              )}
+
               {!isIdle && (
-                <Button variant="ghost" size="lg" className="h-10" onClick={skip}>
-                  <SkipForward />
-                  {timer.phase === 'focus' ? 'К перерыву' : 'К фокусу'}
+                <Button
+                  variant="secondary"
+                  size="icon-lg"
+                  className={timerButtonClass}
+                  onClick={skip}
+                  aria-label={timer.phase === 'focus' ? 'К перерыву' : 'К фокусу'}
+                  title={timer.phase === 'focus' ? 'К перерыву' : 'К фокусу'}
+                >
+                  <SkipForward className={timerIconClass} />
                 </Button>
               )}
             </div>
-
-            {pipSupported && (
-              <Button
-                variant="outline"
-                size="icon-lg"
-                className={cn('size-10', pipActive && 'text-primary')}
-                onClick={() => void openMiniTimer()}
-                aria-label={
-                  pipActive ? 'Перейти к плавающему таймеру' : 'Открыть плавающий таймер'
-                }
-                aria-pressed={pipActive}
-                title={pipActive ? 'Перейти к плавающему таймеру' : 'Плавающий таймер'}
-              >
-                <PictureInPicture2 />
-              </Button>
-            )}
 
             <div className="flex flex-col items-center gap-2 text-sm text-muted-foreground">
               <p>

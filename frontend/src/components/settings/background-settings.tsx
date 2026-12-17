@@ -10,7 +10,7 @@ function previewStyle(background: Background): CSSProperties {
     return {
       backgroundColor: 'var(--background)',
       backgroundImage:
-        'radial-gradient(60% 85% at 50% 0%, rgba(196, 181, 253, 0.4), transparent 70%), radial-gradient(50% 60% at 90% 100%, rgba(139, 92, 246, 0.22), transparent 70%)',
+        'radial-gradient(60% 85% at 50% 0%, rgba(255, 255, 255, 0.14), transparent 70%), radial-gradient(50% 60% at 90% 100%, rgba(255, 255, 255, 0.07), transparent 70%)',
     }
   }
 
@@ -18,7 +18,7 @@ function previewStyle(background: Background): CSSProperties {
     return {
       backgroundColor: 'var(--background)',
       backgroundImage:
-        'linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px), radial-gradient(60% 85% at 50% 0%, rgba(196, 181, 253, 0.3), transparent 70%)',
+        'linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px), radial-gradient(60% 85% at 50% 0%, rgba(255, 255, 255, 0.12), transparent 70%)',
       backgroundSize: '14px 14px, 14px 14px, 100% 100%',
     }
   }

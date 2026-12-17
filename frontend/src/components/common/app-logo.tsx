@@ -11,22 +11,18 @@ export function AppLogo({ className }: AppLogoProps) {
       className={cn('shrink-0', className)}
       aria-hidden="true"
     >
-      <rect width="32" height="32" rx="9" className="fill-primary" />
-      <circle
-        cx="16"
-        cy="16"
-        r="8"
-        fill="none"
-        strokeWidth="2.4"
-        className="stroke-primary-foreground"
+      <rect
+        x="0.75"
+        y="0.75"
+        width="30.5"
+        height="30.5"
+        rx="8.5"
+        strokeWidth="1.5"
+        className="fill-zinc-900 stroke-zinc-700"
       />
       <path
-        d="M16 11v5.4l3.4 2"
-        fill="none"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="stroke-primary-foreground"
+        d="M16 5.5c1 5.3 4.2 8.5 9.5 9.5-5.3 1-8.5 4.2-9.5 9.5-1-5.3-4.2-8.5-9.5-9.5 5.3-1 8.5-4.2 9.5-9.5Z"
+        className="fill-zinc-50"
       />
     </svg>
   )

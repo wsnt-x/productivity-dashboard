@@ -54,13 +54,13 @@
 
 :root {
   color-scheme: dark;
-  --background: #09090b;
+  --background: #000000;
   --foreground: #f4f4f5;
   --card: #141416;
   --card-foreground: #f4f4f5;
   --popover: #18181b;
   --popover-foreground: #f4f4f5;
-  --primary: #c4b5fd;
+  --primary: #f4f4f5;
   --primary-foreground: #18181b;
   --secondary: #1c1c1f;
   --secondary-foreground: #f4f4f5;
@@ -71,27 +71,27 @@
   --destructive: #f87171;
   --border: #26262a;
   --input: #2a2a2e;
-  --ring: #c4b5fd;
+  --ring: #f4f4f5;
   --success: #4ade80;
   --warning: #fbbf24;
   --success-strong: #86efac;
   --warning-strong: #fde68a;
   --destructive-strong: #fca5a5;
   --muted-strong: #d4d4d8;
-  --chart-1: #c4b5fd;
+  --chart-1: #f4f4f5;
   --chart-2: #86efac;
   --chart-3: #fde68a;
   --chart-4: #fca5a5;
   --chart-5: #a1a1aa;
   --radius: 0.75rem;
-  --sidebar: #0b0b0d;
+  --sidebar: #050505;
   --sidebar-foreground: #f4f4f5;
-  --sidebar-primary: #c4b5fd;
+  --sidebar-primary: #f4f4f5;
   --sidebar-primary-foreground: #18181b;
   --sidebar-accent: #1c1c1f;
   --sidebar-accent-foreground: #f4f4f5;
   --sidebar-border: #26262a;
-  --sidebar-ring: #c4b5fd;
+  --sidebar-ring: #f4f4f5;
 }
 
 @layer base {
@@ -106,9 +106,9 @@
 
   :root[data-background='glow'] body {
     background-image:
-      radial-gradient(58rem 40rem at 50% -8%, rgba(196, 181, 253, 0.18), transparent 70%),
-      radial-gradient(46rem 34rem at 92% 105%, rgba(139, 92, 246, 0.12), transparent 70%),
-      radial-gradient(36rem 28rem at 4% 95%, rgba(96, 165, 250, 0.08), transparent 70%);
+      radial-gradient(58rem 40rem at 50% -8%, rgba(255, 255, 255, 0.1), transparent 70%),
+      radial-gradient(46rem 34rem at 92% 105%, rgba(255, 255, 255, 0.06), transparent 70%),
+      radial-gradient(36rem 28rem at 4% 95%, rgba(255, 255, 255, 0.04), transparent 70%);
     background-attachment: fixed;
   }
 
@@ -116,7 +116,7 @@
     background-image:
       linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
       linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-      radial-gradient(54rem 40rem at 50% 0%, rgba(196, 181, 253, 0.14), transparent 70%);
+      radial-gradient(54rem 40rem at 50% 0%, rgba(255, 255, 255, 0.08), transparent 70%);
     background-size:
       44px 44px,
       44px 44px,

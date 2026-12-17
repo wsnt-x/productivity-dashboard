@@ -18,7 +18,7 @@ export const BACKGROUND_OPTIONS: BackgroundOption[] = [
   {
     id: 'glow',
     label: 'Сияние',
-    description: 'Тестовый фон: мягкое лавандовое свечение',
+    description: 'Тестовый фон: мягкое нейтральное свечение',
   },
   {
     id: 'grid',
