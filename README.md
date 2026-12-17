@@ -1,75 +1,92 @@
-<p align="center">
-  <img src="frontend/public/dayflow.svg" width="72" height="72" alt="Dayflow" />
-</p>
+<div align="center">
+  <img src="frontend/public/dayflow.svg" width="88" height="88" alt="Dayflow" />
+  <h1>Dayflow</h1>
+  <p><strong>Минималистичный фокус-таймер, Pomodoro и блокировщик отвлекающих сайтов — в одном приложении.</strong></p>
 
-<h1 align="center">Dayflow</h1>
+  <p>
+    <a href="https://dayflowfocus.vercel.app">
+      <img alt="Открыть Dayflow" src="https://img.shields.io/badge/Открыть-Dayflow-000000?style=for-the-badge&logo=vercel&logoColor=white" />
+    </a>
+  </p>
 
-<p align="center">
-  <strong>Задачи, концентрация и цифровая гигиена — в одном локальном приложении.</strong>
-</p>
+  <p>
+    <img alt="React 19" src="https://img.shields.io/badge/React-19-18181B?style=flat-square&logo=react&logoColor=white" />
+    <img alt="TypeScript 7" src="https://img.shields.io/badge/TypeScript-7-18181B?style=flat-square&logo=typescript&logoColor=white" />
+    <img alt="Vite 8" src="https://img.shields.io/badge/Vite-8-18181B?style=flat-square&logo=vite&logoColor=white" />
+    <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-18181B?style=flat-square&logo=fastapi&logoColor=white" />
+    <img alt="PostgreSQL / Neon" src="https://img.shields.io/badge/PostgreSQL-Neon-18181B?style=flat-square&logo=postgresql&logoColor=white" />
+    <img alt="Chrome & Firefox" src="https://img.shields.io/badge/Chrome_%26_Firefox-MV3-18181B?style=flat-square&logo=googlechrome&logoColor=white" />
+    <img alt="MIT License" src="https://img.shields.io/badge/License-MIT-18181B?style=flat-square" />
+  </p>
 
-<p align="center">
-  Task manager, Pomodoro, Focus Mode и блокировщик отвлекающих сайтов.<br />
-  Без аккаунтов, облака и сторонних сервисов: все данные остаются на вашем компьютере.
-</p>
-
-<p align="center">
-  <img alt="React" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white" />
-  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white" />
-  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-0.165-009688?logo=fastapi&logoColor=white" />
-  <img alt="SQLite" src="https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white" />
-  <img alt="License" src="https://img.shields.io/badge/license-MIT-5146E5" />
-</p>
+  <p>
+    Тёмная и белые темы · настраиваемые часы и фоны · звуки смены обстановки · PiP-таймер · блокировка сайтов
+  </p>
+</div>
 
 ---
 
 ## Скриншоты
 
-![Focus](docs/screenshots/focus.jpg)
+<p align="center">
+  <img src="docs/screenshots/focus-dark.png" alt="Главный экран Dayflow в тёмной теме" width="100%" />
+</p>
 
-## Зачем это
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/settings-drawer.png" alt="Выезжающая панель настроек" />
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/focus-white.png" alt="Белая тема, часы-кольцо и прогресс-бар" />
+    </td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Настройки открываются справа поверх главного экрана</sub></td>
+    <td align="center"><sub>Белая тема · часы-кольцо · прогресс-бар</sub></td>
+  </tr>
+</table>
 
-Dayflow — личный инструмент, который не пытается быть «ещё одним комбайном». Он закрывает короткий цикл:
+<p align="center">
+  <img src="docs/screenshots/extension-blocked.png" alt="Страница блокировки расширения" width="76%" />
+</p>
+<p align="center"><sub>Страница блокировки всегда тёмная и не зависит от выбранной темы сайта</sub></p>
 
-1. Добавить задачи прямо на главном экране.
-2. Собрать из них план фокуса на блок из четырёх сессий по 25 минут.
-3. Работать по таймеру, отмечая выполненные задачи, — отвлекающие домены блокируются расширением-компаньоном.
-4. Завершить блок и перейти к следующему.
+## Что умеет
 
-Все задачи создаются внутри приложения и хранятся в базе Dayflow: локально в SQLite или в Postgres при деплое на Vercel. Никаких внешних аккаунтов и сторонних интеграций нет.
-
-## Возможности
-
-| Модуль | Что умеет |
+| Модуль | Возможности |
 | --- | --- |
-| **Pomodoro** | План задач на блок из N сессий, фокус, короткий и длинный перерыв, настройки длительностей, выбор звука смены обстановки и громкости, пауза/продолжение/сброс, автоматические переходы, восстановление после перезагрузки |
-| **Focus Mode** | Главный экран приложения: добавление задач, список задач блока, текущая задача, большой таймер, прогресс и полноэкранный режим |
-| **Distraction Blocker** | Список доменов, ручная блокировка на 15/30/60 минут, автоблокировка во время работы и перерывов Pomodoro, включая уже открытые вкладки, через расширение для Chrome и Firefox |
-| **Мини-таймер** | Document Picture-in-Picture-окно поверх других окон: то же состояние таймера, управление паузой и сбросом; в браузерах без API кнопка скрыта и показано пояснение |
-| **Settings** | Настройки Pomodoro, предотвращение выключения экрана во время таймера, управление блокировщиком, установка расширения, выбор темы и фона оформления |
+| **Focus** | Главный экран: добавление, выполнение и удаление задач прямо на месте, план блока, крупный таймер, полноэкранный режим, точки прогресса сессий |
+| **Pomodoro** | Настройка длительностей и количества сессий, автоматические переходы, пауза/продолжение, выбор при сбросе — перезапустить текущий интервал или всю сессию |
+| **Оформление** | Тёмная, белая и мягкая белая темы · фоны «Минимализм», «Сияние», «Сетка» · 4 темы часов · опциональный прогресс-бар |
+| **Звук** | Выбор звука при смене обстановки: «Классика», «Колокол», «Капли», «Дерево» · регулировка громкости 0–100% · предпрослушивание |
+| **Экран** | Опция «Предотвращать выключение экрана» на время запущенного таймера (Screen Wake Lock API) |
+| **Блокировщик** | Список отвлекающих доменов, ручная блокировка на 15/30/60 минут, автоблокировка во время Pomodoro, включая уже открытые вкладки |
+| **Мини-таймер** | Плавающее окно Document Picture-in-Picture с тем же состоянием таймера и управлением |
+| **Данные** | Локально — SQLite, в продакшене — Neon Postgres · без аккаунтов, трекеров и рекламы |
 
 ## Быстрый старт
 
 Нужны **Python 3.12+**, **Node.js 22+** и npm.
 
-### Одной командой
-
-Если зависимости уже установлены:
-
 ```bash
-./start.sh           # сайт на компьютере
+./start.sh           # сайт локально
 ./start.sh --mobile  # плюс доступ с телефона по Wi-Fi
 ```
 
 Скрипт поднимает backend и frontend, собирает ZIP расширения и останавливает оба процесса по `Ctrl+C`.
 
-- Сайт: <http://localhost:5173>
-- API: <http://127.0.0.1:8000>
-- Swagger: <http://127.0.0.1:8000/docs>
+| Сервис | Адрес |
+| --- | --- |
+| Сайт | <http://localhost:5173> |
+| API | <http://127.0.0.1:8000> |
+| Swagger | <http://127.0.0.1:8000/docs> |
+| Health | <http://127.0.0.1:8000/api/health> |
 
-### Вручную
+<details>
+<summary><strong>Запуск вручную</strong></summary>
 
-#### 1. Backend
+**Backend**
 
 ```bash
 cd backend
@@ -79,9 +96,7 @@ cp .env.example .env
 .venv/bin/uvicorn app.main:app --reload
 ```
 
-API: <http://127.0.0.1:8000> · Swagger: <http://127.0.0.1:8000/docs> · health: `/api/health`
-
-#### 2. Frontend
+**Frontend**
 
 ```bash
 cd frontend
@@ -89,9 +104,9 @@ npm install
 npm run dev
 ```
 
-Приложение: <http://localhost:5173> — сразу открывается таймер Focus с задачами; настройки открываются кнопкой-шестерёнкой в правом нижнем углу как выезжающая справа панель (также доступны по `/settings`). Старые адреса `/dashboard`, `/tasks` и `/statistics` перенаправляют на главный экран. Vite проксирует `/api` на backend.
+Приложение сразу открывается на главном экране Focus. Настройки открываются кнопкой-шестерёнкой в правом нижнем углу как выезжающая справа панель; прямой адрес `/settings` тоже работает. Старые адреса `/dashboard`, `/tasks` и `/statistics` перенаправляют на `/`.
 
-#### 3. Проверка
+**Проверки**
 
 ```bash
 cd backend && .venv/bin/python -m pytest
@@ -99,134 +114,96 @@ cd frontend && npm run lint && npm run build
 cd frontend && npm run test:extension
 ```
 
-## Доступ с телефона
-
-Телефон и компьютер должны быть в одной Wi-Fi сети.
-
-**Режим разработки**
-
-```bash
-cd frontend
-npm run dev:mobile
-```
-
-Vite покажет адрес вида `Network: http://192.168.x.x:5173` — откройте его на телефоне. Backend можно оставить на `127.0.0.1:8000`: Vite сам проксирует `/api`.
-
-**Docker**
-
-```bash
-docker compose up --build -d
-```
-
-Откройте `http://<IP-компьютера>:8080`. IP на macOS: `ipconfig getifaddr en0`.
-
-Ограничения: блокировщик сайтов работает только в десктопных Chrome/Firefox — на мобильном браузере расширений нет. Задачи и Pomodoro работают. В приложении нет авторизации, поэтому открывайте его только в доверенной домашней сети; если страница не открывается, разрешите входящие подключения для Node/порта в брандмауэре.
+</details>
 
 ## Как это устроено
 
+```mermaid
+flowchart LR
+  subgraph Client["Браузер"]
+    UI["React SPA<br/>Focus · Drawer настроек · PiP"]
+    EXT["Расширение-компаньон<br/>Chrome / Firefox · MV3"]
+  end
+
+  UI -->|"HTTP /api"| API["FastAPI + SQLAlchemy"]
+  UI <-->|"postMessage"| EXT
+  EXT -->|"declarativeNetRequest"| BLOCK["blocked.html<br/>всегда тёмная тема"]
+  API --> DB[("PostgreSQL / Neon<br/>SQLite локально")]
 ```
-┌──────────────────────────────┐        ┌──────────────────────────────┐
-│ React SPA                    │  HTTP  │ FastAPI + SQLAlchemy         │
-│ TanStack Query · React Router│ ─────▶ │ SQLite: backend/dayflow.db   │
-└──────────────┬───────────────┘        └──────────────────────────────┘
-               │
-               │ window.postMessage
-┌──────────────▼───────────────┐        ┌──────────────────────────────┐
-│ content-script (расширение)  │ ─────▶ │ background (MV3)             │
-└──────────────────────────────┘        │ declarativeNetRequest        │
-                                        │ alarms · blocked.html        │
-                                        └──────────────────────────────┘
-```
 
-- Сайт — единственный источник состояния блокировки: список доменов, старт/пауза/сброс таймера.
-- Расширение не имеет собственных настроек и не ходит в API: оно получает команды через content script и снимает правила по `endTime` через `alarms`.
-- Активное состояние Pomodoro-таймера и план задач блока хранятся в `localStorage`, чтобы переживать перезагрузку; история сессий — в базе.
+- **Сайт — единственный источник состояния:** задачи, настройки, таймер, расписание блокировки.
+- **Расширение не имеет своих настроек и не ходит в API:** получает команды `PING`, `START_FOCUS`, `STOP_FOCUS` через content script, ставит правила `declarativeNetRequest` и снимает их по `alarms` в `endTime`.
+- **Данные пользователя:** локально хранятся в `backend/dayflow.db` (SQLite), в продакшене — в Neon Postgres по `DATABASE_URL`.
+- **Состояние таймера** и план задач блока переживают перезагрузку через `localStorage`; при перезагрузке идущий таймер встаёт на паузу и не запускается сам.
 
-## Технологии
+## Продакшен
 
-**Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS 4, shadcn/ui (Base UI), Lucide, React Router 7, TanStack Query, date-fns.
+- **Сайт:** <https://dayflowfocus.vercel.app>
+- **Backend:** FastAPI на Vercel, база — Neon Postgres
+- **Расширение:** ZIP по адресу [`/dayflow-focus-blocker.zip`](https://dayflowfocus.vercel.app/dayflow-focus-blocker.zip), версия `0.3.3`
 
-**Backend:** Python 3.12, FastAPI, SQLAlchemy 2.0, Pydantic 2, SQLite.
+Frontend проксирует `/api/*` на отдельный backend через `frontend/vercel.json`. Для локальной разработки Vite проксирует `/api` на `127.0.0.1:8000`.
 
-**Расширение:** Manifest V3, `declarativeNetRequest`, `storage`, `alarms`; Chrome/Chromium 121+ и Firefox 121+.
+## Оформление и настройки
 
-**Инфраструктура:** pytest, oxlint, Docker Compose, nginx.
+Панель **«Настройки»** открывается справа поверх главного экрана и закрывается по `Esc`, клику по фону или крестику.
 
-## Оформление
+- **Темы:** Тёмная, Белая, Мягкая белая.
+- **Фоны:** Минимализм, Сияние, Сетка — работают с любой темой.
+- **Часы:** Минимализм, Кольцо, Моно, Тонкий; можно включить тонкий прогресс-бар под часами.
+- **Pomodoro:** длительности, сессии до длинного перерыва, автозапуск следующего интервала, звук смены обстановки и громкость.
+- **Экран:** запрет выключения экрана, пока таймер запущен.
+- **Блокировщик:** домены, ручной запуск на 15/30/60 минут, автоблокировка во время фокуса и перерывов.
+- **Расширение:** постоянная кнопка «Скачать расширение» и подсказки по установке.
 
-В **Settings → Оформление** можно выбрать тему и фон страницы; выбор сохраняется в `localStorage`:
+Все настройки оформления сохраняются в `localStorage` браузера.
 
-- **Тёмная** — чёрный минимализм по умолчанию.
-- **Белая** — чистый белый фон и графитовые акценты.
-- **Мягкая белая** — тёплый молочный фон для глаз.
+## Расширение-компаньон
 
-Фоны работают с любой темой:
+Браузер не позволяет сайту блокировать чужие вкладки, поэтому используется небольшое расширение для **Chrome / Chromium / Edge 121+** и **Firefox 121+**.
 
-- **Минимализм** — однотонный фон по умолчанию.
-- **Сияние** — тестовый фон с мягким нейтральным свечением.
-- **Сетка** — тестовый фон с тонкой сеткой и подсветкой.
+1. Откройте сайт и нажмите **«Скачать расширение»** в **Настройки → Блокировка отвлекающих сайтов**.
+2. **Chrome / Edge:** распакуйте ZIP → `chrome://extensions` → включите «Режим разработчика» → «Загрузить распакованное» → выберите папку.
+3. **Firefox:** `about:debugging#/runtime/this-firefox` → «Load Temporary Add-on…» → выберите `manifest.json` (временная установка) либо подпишите пакет через AMO для постоянной.
+4. Обновите вкладку Dayflow — статус расширения появится в интерфейсе.
 
-Стили часов на главном экране:
+Страница блокировки всегда оформлена в единой тёмной минималистичной теме с иконкой-полумесяцем. Подробности, протокол и ограничения — в [`extension/README.md`](extension/README.md).
 
-- **Минимализм** — крупные плотные цифры по умолчанию.
-- **Кольцо** — цифры внутри кругового индикатора прогресса.
-- **Моно** — моноширинное табло в рамке.
-- **Тонкий** — лёгкие крупные цифры.
+## Стек
 
-Также в разделе «Часы» можно включить **прогресс-бар** — тонкую полосу прогресса текущего интервала под часами.
-
-Окно блокировки домена в расширении оформлено в тёмной минималистичной палитре.
-
-## Мини-таймер поверх окон
-
-На главном экране таймера есть кнопка с иконкой PiP. По нажатию открывается плавающее окно через **Document Picture-in-Picture API**. В окне те же данные, что и на странице: кольцо прогресса, оставшееся время, режим (Focus / Short Break / Long Break), пауза или продолжение и сброс. Это не отдельный таймер: окно получает состояние из общего `PomodoroProvider`, поэтому оба интерфейса синхронизированы, а закрытие окна не останавливает сессию.
-
-Плавающее окно поддерживают Chrome, Edge и Opera (Chromium 116+). Firefox и Safari этот API пока не поддерживают — кнопка PiP там не показывается, вместо неё выводится пояснение. Расширение-компаньон отвечает только за блокировку доменов; страница блокировки всегда оформлена в тёмной минималистичной теме. Собственного окна с таймером у расширения нет.
+- **Frontend:** React 19 · TypeScript 7 · Vite 8 · Tailwind CSS 4 · Base UI / shadcn · TanStack Query · React Router 7 · Lucide · date-fns
+- **Backend:** Python 3.12 · FastAPI · SQLAlchemy 2 · Pydantic 2 · PostgreSQL (Neon) / SQLite
+- **Расширение:** Manifest V3 · `declarativeNetRequest` · `storage` · `alarms` · `tabs` · Chrome и Firefox
+- **Инструменты:** pytest · oxlint · Docker Compose · nginx · Vercel
 
 ## Структура проекта
 
-```
+```text
 .
-├── backend/
+├── backend/              FastAPI, SQLAlchemy, тесты
 │   ├── app/
 │   │   ├── core/         настройки, БД, время
-│   │   ├── models/       SQLAlchemy-модели
+│   │   ├── models/       модели SQLAlchemy
 │   │   ├── schemas/      Pydantic-схемы (camelCase JSON)
 │   │   ├── routers/      HTTP-эндпоинты
 │   │   ├── services/     бизнес-логика
 │   │   └── main.py
-│   ├── tests/
-│   ├── requirements.txt
-│   └── requirements-dev.txt
-├── frontend/
+│   └── tests/
+├── frontend/             React SPA
 │   ├── src/
 │   │   ├── app/          роутер и layout
-│   │   ├── components/   Pomodoro, блокировщик, настройки, extension UI
-│   │   ├── hooks/        состояние и API-хуки
-│   │   ├── lib/          API-клиент, типы, утилиты
+│   │   ├── components/   Focus UI, настройки, Pomodoro, блокировщик, расширение
+│   │   ├── hooks/        состояние, API-хуки, Wake Lock, темы
+│   │   ├── lib/          API-клиент, звуки, темы, утилиты
 │   │   └── pages/        Focus, Settings
-│   └── public/           статические файлы
+│   └── public/           статика, favicon, ZIP расширения
 ├── extension/            расширение-компаньон (Chrome + Firefox)
-│   └── tests/            тесты расширения
-├── docs/screenshots/
+│   ├── scripts/          сборка ZIP без внешних зависимостей
+│   └── tests/            тесты background/content-script
+├── docs/screenshots/     скриншоты для README
 ├── docker-compose.yml
 └── README.md
 ```
-
-## База данных
-
-SQLite, файл `backend/dayflow.db` создаётся при первом запуске.
-
-| Таблица | Назначение |
-| --- | --- |
-| `tasks` | Задачи: статус, приоритет, дедлайн, категория, время завершения |
-| `pomodoro_sessions` | История фокус-сессий и перерывов; каждая сессия привязана к задаче, над которой шла работа |
-| `focus_settings` | Настройки Pomodoro (одна строка) |
-| `blocked_sites` | Домены блокировщика |
-| `blocker_state` | Текущая блокировка, источник (`manual`/`focus`), автоблокировка |
-| `users` | Задел под многопользовательский режим |
-
-Резервная копия — просто копия файла `dayflow.db` (или volume в Docker).
 
 ## API
 
@@ -239,16 +216,29 @@ SQLite, файл `backend/dayflow.db` создаётся при первом з�
 | Blocker | `GET/POST /blocker/sites`, `PATCH/DELETE /blocker/sites/{id}`, `GET /blocker/state`, `POST /blocker/activate`, `POST /blocker/deactivate`, `PATCH /blocker/settings` |
 | Service | `GET /health` |
 
+## База данных
+
+| Таблица | Назначение |
+| --- | --- |
+| `tasks` | Задачи: статус, приоритет, дедлайн, категория, время завершения |
+| `pomodoro_sessions` | История фокус-сессий и перерывов; привязана к задаче, над которой шла работа |
+| `focus_settings` | Настройки Pomodoro (одна строка) |
+| `blocked_sites` | Домены блокировщика |
+| `blocker_state` | Текущая блокировка, источник (`manual`/`focus`), автоблокировка |
+| `users` | Задел под многопользовательский режим |
+
+Локально используется `backend/dayflow.db` (SQLite). Для PostgreSQL достаточно задать `DATABASE_URL` — SQLAlchemy-хук `PRAGMA` применяется только к SQLite.
+
 ## Конфигурация
 
 | Переменная | Где | По умолчанию | Назначение |
 | --- | --- | --- | --- |
-| `DATABASE_URL` | backend | `sqlite:///backend/dayflow.db` | Подключение к БД |
-| `CORS_ORIGINS` | backend | `http://localhost:5173,...` | Разрешённые origins |
+| `DATABASE_URL` | backend | `sqlite:///backend/dayflow.db` | Подключение к SQLite или Postgres |
+| `CORS_ORIGINS` | backend | `http://localhost:5173,...` | Разрешённые origin-ы |
 | `VITE_API_URL` | frontend (build) | `/api` | Базовый путь API |
 | `APP_PORT` | Docker Compose | `8080` | Порт приложения на хосте |
 
-## Docker
+## Docker и мобильный доступ
 
 ```bash
 cp .env.example .env
@@ -258,30 +248,16 @@ docker compose up --build -d
 - UI: <http://localhost:8080>
 - nginx отдаёт SPA и проксирует `/api/` на FastAPI; backend наружу не публикуется.
 - SQLite хранится в volume `dayflow_dayflow-data`.
-- Логи: `docker compose logs -f`; остановка: `docker compose down`.
-- Бэкап: `docker compose cp backend:/data/dayflow.db ./dayflow-backup.db`.
 
-## Блокировщик и расширение
-
-Браузер не позволяет сайту блокировать чужие вкладки, поэтому используется расширение-компаньон:
-
-1. В **Settings → «Блокировка отвлекающих сайтов»** нажмите **«Скачать ZIP»**.
-2. **Chrome/Chromium/Edge:** распакуйте архив → `chrome://extensions` → режим разработчика → «Загрузить распакованное» → выберите папку.
-3. **Firefox:** `about:debugging#/runtime/this-firefox` → «Load Temporary Add-on…» → ZIP или `manifest.json`. Для постоянной установки расширение нужно подписать в AMO.
-4. Перезагрузите вкладку Dayflow — статус появится в Settings и на экране Focus.
-
-Подробности и ограничения — в [`extension/README.md`](extension/README.md). Для серверного домена добавьте его в `content_scripts.matches` в `extension/manifest.json`.
-
-ZIP не хранится в репозитории: кнопка «Скачать ZIP» запрашивает `/api/extension/download`, и бэкенд собирает архив из папки `extension/` на лету.
+Для доступа с телефона в той же Wi-Fi сети: `cd frontend && npm run dev:mobile` — Vite покажет адрес вида `http://192.168.x.x:5173`. Задачи и Pomodoro работают, блокировщик доступен только в десктопных Chrome/Firefox.
 
 ## Безопасность и ограничения
 
-- Данные не покидают вашу машину; секретов и внешних аккаунтов нет.
-- CORS ограничен явными origins и `chrome-extension://` для расширения.
-- Входные данные валидируются Pydantic, запросы к БД — через SQLAlchemy ORM.
-- nginx добавляет CSP и security-заголовки; backend-контейнер работает не от root.
-- Приложение не содержит аутентификации. При публикации используйте HTTPS и VPN/basic auth, не открывайте API-порт в интернет.
-- Блокировка без расширения невозможна — это ограничение браузера, а не приложения.
+- Нет аккаунтов, внешних трекеров и рекламы; данные хранятся в вашей базе.
+- Входные данные валидируются Pydantic, запросы к БД идут через SQLAlchemy ORM.
+- CORS ограничен явными origin-ами, включая `chrome-extension://` и `moz-extension://`.
+- При самостоятельном хостинге используйте HTTPS; приложение не содержит встроенной аутентификации.
+- Блокировка сайтов без расширения невозможна — это ограничение браузера, а не приложения.
 
 ## Лицензия
 

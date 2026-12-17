@@ -1,61 +1,120 @@
-# Dayflow Focus Blocker
+<div align="center">
+  <h1>Dayflow Focus Blocker</h1>
+  <p><strong>Расширение-компаньон Dayflow для Chrome и Firefox: блокирует отвлекающие сайты, пока идёт фокус.</strong></p>
 
-Кроссбраузерное расширение-компаньон (Chrome/Chromium 121+ и Firefox 121+) для Dayflow. Собственного интерфейса, авторизации и настроек у расширения нет: список доменов и таймер полностью управляются сайтом Dayflow. Блокировка действует во время активной сессии Pomodoro, включая перерывы.
+  <p>
+    <img alt="Manifest V3" src="https://img.shields.io/badge/Manifest-V3-18181B?style=flat-square" />
+    <img alt="Chrome 121+" src="https://img.shields.io/badge/Chrome-121%2B-18181B?style=flat-square&logo=googlechrome&logoColor=white" />
+    <img alt="Firefox 121+" src="https://img.shields.io/badge/Firefox-121%2B-18181B?style=flat-square&logo=firefox&logoColor=white" />
+    <img alt="Version 0.3.3" src="https://img.shields.io/badge/version-0.3.3-18181B?style=flat-square" />
+    <img alt="Always dark" src="https://img.shields.io/badge/theme-always_dark-18181B?style=flat-square" />
+  </p>
+</div>
+
+---
+
+<p align="center">
+  <img src="../docs/screenshots/extension-blocked.png" alt="Страница блокировки Dayflow Focus Blocker" width="80%" />
+</p>
+
+## Возможности
+
+- Блокирует домены из списка Dayflow на время Pomodoro-сессии, включая перерывы.
+- Сразу перенаправляет уже открытые вкладки с отвлекающих сайтов на страницу блокировки.
+- Показывает домен и живой обратный отсчёт до конца сессии.
+- Снимает правила автоматически по `endTime`, даже если вкладка Dayflow закрыта или браузер перезапускался.
+- **Всегда тёмная минималистичная страница блокировки** с иконкой-полумесяцем — не зависит от выбранной темы сайта.
+- Не имеет собственных настроек и не обращается к API Dayflow: всё управление идёт с сайта.
 
 ## Скачать
 
-Готовый архив собирается из папки `extension/` при `npm run build`/`npm run dev` и лежит в `frontend/public/dayflow-focus-blocker.zip`. Кнопка «Скачать ZIP» в Settings → «Блокировка отвлекающих сайтов» (или на экране Focus) скачивает его по адресу `/dayflow-focus-blocker.zip`.
+Готовый архив собирается из этой папки скриптом `extension/scripts/zip-extension.mjs` при `npm run build` / `npm run dev` и отдаётся сайтом по адресу:
 
-Production-сайт: https://dayflowfocus.vercel.app
+**https://dayflowfocus.vercel.app/dayflow-focus-blocker.zip**
+
+Также кнопка **«Скачать расширение»** всегда доступна на сайте в **Настройки → Блокировка отвлекающих сайтов**.
 
 ## Установка
 
-Chrome / Chromium / Edge:
+### Chrome / Chromium / Edge
 
-1. Откройте `chrome://extensions` и включите «Режим разработчика».
-2. Нажмите «Загрузить распакованное» и выберите папку `extension`.
-3. Перезагрузите вкладку Dayflow.
+1. Скачайте ZIP и распакуйте его в отдельную папку.
+2. Откройте `chrome://extensions` и включите **«Режим разработчика»**.
+3. Нажмите **«Загрузить распакованное»** и выберите папку с `manifest.json`.
+4. Перезагрузите вкладку Dayflow.
 
-Firefox (временная установка):
+### Firefox — временная установка
 
 1. Откройте `about:debugging#/runtime/this-firefox`.
-2. Нажмите «Load Temporary Add-on…» и выберите скачанный ZIP (или распакуйте его и выберите `manifest.json`).
-3. Перезагрузите вкладку Dayflow. Временное расширение работает до перезапуска Firefox.
+2. Нажмите **Load Temporary Add-on…** и выберите `manifest.json` из распакованного ZIP.
+3. Перезагрузите вкладку Dayflow.
 
-Firefox (постоянная установка, unlisted):
+Временное расширение работает до перезапуска Firefox и подходит для проверки.
 
-1. Скачайте ZIP кнопкой «Скачать ZIP» в Dayflow (эндпоинт `/api/extension/download`) — бэкенд соберёт его из папки `extension/`. Внутри `manifest.json` уже есть `browser_specific_settings.gecko.id` (`dayflow-blocker@local.dayflow`), а сам манифест лежит в корне ZIP.
+### Firefox — постоянная установка
+
+1. Скачайте ZIP на сайте.
 2. Откройте [addons.mozilla.org/developers](https://addons.mozilla.org/developers/) → **Submit a New Add-on** → **On your own** (unlisted).
-3. Загрузите скачанный `dayflow-focus-blocker.zip` и дождитесь автоматической проверки и подписи — обычно это занимает несколько минут.
-4. Скачайте подписанный `.xpi` со страницы версии в AMO.
-5. Установите его в Firefox: `about:addons` → шестерёнка → **Install Add-on From File…** → выберите `.xpi`. Либо просто откройте `.xpi` в Firefox.
-6. Для обновления поднимите `version` в `extension/manifest.json`, снова соберите ZIP и загрузите новую версию в AMO. `gecko.id` менять нельзя — иначе Firefox будет считать это другим расширением.
+3. Загрузите ZIP и дождитесь проверки и подписи.
+4. Скачайте подписанный `.xpi` и установите через `about:addons` → шестерёнка → **Install Add-on From File…**.
+5. Для обновления поднимите `version` в `manifest.json`, пересоберите ZIP и загрузите новую версию в AMO.
 
-Альтернатива для автоматизации — `web-ext sign --api-key … --api-secret …` с AMO API credentials. В обычном Firefox неподписанное расширение на постоянной основе установить нельзя; временная установка через `about:debugging` работает до перезапуска браузера.
+Для автоматизации подписи можно использовать `web-ext sign --api-key … --api-secret …`. В обычном Firefox неподписанное расширение нельзя установить на постоянной основе; временная установка через `about:debugging` работает до перезапуска браузера.
 
 ## Как это работает
 
+```mermaid
+flowchart LR
+  UI["Dayflow SPA"] -->|"window.postMessage"| CS["content-script.js"]
+  CS -->|"runtime.sendMessage"| BG["background.js"]
+  BG -->|"declarativeNetRequest"| RULES["Redirect rules"]
+  BG -->|"tabs.query / tabs.update"| TABS["Уже открытые вкладки"]
+  BG -->|"alarms"| CLEAR["Снятие блокировки в endTime"]
+  RULES --> PAGE["blocked.html"]
+  TABS --> PAGE
 ```
-Dayflow (сайт)
-  window.postMessage(PING / START_FOCUS / STOP_FOCUS)
-    ⇅
-content-script.js (изолированный мир, домены localhost/127.0.0.1)
-    ⇅ runtime.sendMessage
-background.js
-  declarativeNetRequest → редирект на blocked.html
-  alarms → снятие блокировки в endTime
+
+- Сайт отправляет `PING` для проверки установки, `START_FOCUS` с `endTime`, списком доменов и адресом приложения, а также `STOP_FOCUS` при паузе, сбросе или завершении фокуса.
+- `content-script.js` работает только на доменах Dayflow (`localhost`, `127.0.0.1`, `dayflowfocus.vercel.app`) и пересылает сообщения в background.
+- `background.js` нормализует домены (`https://www.YouTube.com/watch` → `youtube.com`), обновляет динамические правила `declarativeNetRequest`, переводит уже открытые подходящие вкладки на `blocked.html` и ставит `alarm` на `endTime`.
+- В `blocked.js` остаётся только логика домена, сессии и таймера. Тема не читается ни из URL, ни из `storage`: `blocked.css` содержит единственную тёмную палитру в `:root`.
+
+### Кроссбраузерность
+
+Один пакет работает в Chrome и Firefox (Manifest V3):
+
+- `background.service_worker` используется в Chrome, `background.scripts` — в Firefox;
+- API выбирается через `globalThis.browser ?? globalThis.chrome`;
+- в Firefox `sendMessage` идёт через Promise-ветку, в Chrome — через callback и `runtime.lastError`;
+- `browser_specific_settings.gecko` задаёт параметры для Firefox.
+
+## Файлы
+
+| Файл | Назначение |
+| --- | --- |
+| `manifest.json` | Манифест MV3, разрешения, content scripts, настройки Gecko |
+| `background.js` | Правила блокировки, сессия, `alarms`, обработка сообщений |
+| `content-script.js` | Мост `postMessage` ↔ `runtime.sendMessage` |
+| `blocked.html` / `blocked.css` / `blocked.js` | Страница блокировки в единой тёмной теме |
+| `scripts/zip-extension.mjs` | Сборка ZIP без внешних зависимостей |
+| `tests/extension.test.mjs` | Тесты background и content-script |
+
+## Проверка
+
+```bash
+cd frontend
+npm run test:extension
 ```
 
-- Сайт присылает `PING` для проверки установки и `START_FOCUS` с `endTime`, списком доменов и адресом приложения. Для перерывов сайт присылает тот же `START_FOCUS` с новым `endTime`, поэтому блокировка не снимается между фазами.
-- Background нормализует домены (`https://www.YouTube.com/watch` → `youtube.com`), обновляет динамические правила `declarativeNetRequest` и ставит `alarm` на конец сессии.
-- При старте блокировки расширение также проверяет уже открытые вкладки через `tabs.query` и переводит совпавшие домены на `blocked.html`; правило `declarativeNetRequest` само по себе срабатывает только при новой навигации.
-- После `endTime` правила снимаются даже если вкладка Dayflow закрыта или браузер перезапускался.
-- При паузе, сбросе или завершении фокуса сайт присылает `STOP_FOCUS`.
-- `blocked.html` показывает домен, обратный отсчёт и кнопку возврата в Dayflow. Страница блокировки всегда оформлена в единой тёмной минималистичной теме и не зависит от выбранной темы сайта.
+Или напрямую:
 
-## Ограничения и настройка под свой домен
+```bash
+node --test extension/tests/extension.test.mjs
+```
 
-- `content_scripts.matches` содержит `localhost`, `127.0.0.1` и production-домен `dayflowfocus.vercel.app`. Для своего домена добавьте его в `extension/manifest.json` и обновите `DEFAULT_SITE_URL` в `background.js` и `blocked.js`.
+## Ограничения и свой домен
+
+- `content_scripts.matches` содержит `localhost`, `127.0.0.1` и `dayflowfocus.vercel.app`. Для своего домена добавьте его в `manifest.json` и обновите `DEFAULT_SITE_URL` в `background.js` и `blocked.js`.
 - Блокируются переходы в основной вкладке (`main_frame`); подзапросы и фоновые запросы не блокируются.
-- Блокировка действует, пока расширение включено и Dayflow передал активную сессию. Отключение расширения снимает правила.
-- Расширению нужен доступ к произвольным сайтам (`<all_urls>`) и разрешение `tabs`, иначе браузер не позволит перенаправлять переходы и проверять уже открытые вкладки.
+- Блокировка действует, пока расширение включено и Dayflow передал активную сессию.
+- Нужны разрешения `declarativeNetRequest`, `storage`, `alarms`, `tabs` и доступ к сайтам (`<all_urls>`) — без них браузер не позволит перенаправлять вкладки и проверять уже открытые.
