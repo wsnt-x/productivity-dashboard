@@ -28,7 +28,7 @@ function createBackgroundHarness() {
   const chrome = {
     runtime: {
       getURL: (path) => `chrome-extension://test/${path}`,
-      getManifest: () => ({ version: '0.3.1' }),
+      getManifest: () => ({ version: '0.3.2' }),
       onMessage: { addListener: (handler) => (messageHandler = handler) },
       onInstalled: { addListener: () => {} },
       onStartup: { addListener: () => {} },
@@ -103,7 +103,7 @@ function createBackgroundHarness() {
 test('manifest activates the extension on the deployed Dayflow domain', () => {
   const matches = manifest.content_scripts[0].matches
 
-  assert.equal(manifest.version, '0.3.1')
+  assert.equal(manifest.version, '0.3.2')
   assert.ok(matches.includes('https://dayflowfocus.vercel.app/*'))
   assert.ok(matches.includes('http://localhost/*'))
 })
@@ -129,51 +129,60 @@ test('background normalizes domains and applies redirect rules', async () => {
 
   assert.equal(response.ok, true)
   assert.deepEqual(JSON.parse(JSON.stringify(response.sites)), ['youtube.com', 'reddit.com'])
-  assert.equal(response.theme, 'nord')
+  assert.equal(response.theme, undefined)
   assert.equal(harness.storage.dayflowSession.endTime, endTime)
   assert.equal(harness.storage.dayflowSession.siteUrl, 'http://localhost:5173')
-  assert.equal(harness.storage.dayflowSession.theme, 'nord')
-  assert.equal(harness.storage.dayflowTheme, 'nord')
+  assert.equal(harness.storage.dayflowSession.theme, undefined)
+  assert.equal(harness.storage.dayflowTheme, undefined)
   assert.deepEqual(
     JSON.parse(JSON.stringify(harness.rules.map((rule) => rule.condition.urlFilter))),
     ['||youtube.com^', '||reddit.com^'],
   )
-  assert.match(
+  assert.equal(
     harness.rules[0].action.redirect.url,
-    /blocked\.html\?domain=youtube\.com&theme=nord$/,
+    'chrome-extension://test/blocked.html?domain=youtube.com',
   )
   assert.equal(harness.alarm.when, endTime)
 })
 
-test('background stores the theme and updates active redirect rules', async () => {
+test('background ignores theme values so redirects always stay theme-free', async () => {
   const harness = createBackgroundHarness()
   await harness.settle()
 
-  const saved = await harness.send({ type: 'SET_THEME', theme: 'nord' })
-  assert.equal(saved.ok, true)
-  assert.equal(saved.theme, 'nord')
-  assert.equal(harness.storage.dayflowTheme, 'nord')
+  const ping = await harness.send({ type: 'PING' })
+  assert.equal(ping.ok, true)
+  assert.equal(ping.version, '0.3.2')
+  assert.equal(ping.theme, undefined)
 
-  await harness.send({
+  const first = await harness.send({
     type: 'START_FOCUS',
     endTime: Date.now() + 60_000,
     sites: ['youtube.com'],
+    theme: 'nord',
   })
-  assert.match(harness.rules[0].action.redirect.url, /theme=nord$/)
+  assert.equal(first.ok, true)
+  assert.equal(first.theme, undefined)
+  assert.equal(harness.storage.dayflowTheme, undefined)
+  assert.equal(harness.storage.dayflowSession.theme, undefined)
+  assert.equal(
+    harness.rules[0].action.redirect.url,
+    'chrome-extension://test/blocked.html?domain=youtube.com',
+  )
 
-  const changed = await harness.send({ type: 'SET_THEME', theme: 'catppuccin' })
-  assert.equal(changed.theme, 'catppuccin')
-  assert.equal(harness.storage.dayflowSession.theme, 'catppuccin')
-  assert.match(harness.rules[0].action.redirect.url, /theme=catppuccin$/)
+  await harness.send({ type: 'STOP_FOCUS' })
 
-  const flocus = await harness.send({ type: 'SET_THEME', theme: 'flocus' })
-  assert.equal(flocus.theme, 'flocus')
-  assert.equal(harness.storage.dayflowTheme, 'flocus')
-  assert.match(harness.rules[0].action.redirect.url, /theme=flocus$/)
-
-  const invalid = await harness.send({ type: 'SET_THEME', theme: 'unknown' })
-  assert.equal(invalid.theme, 'dayflow')
-  assert.equal(harness.storage.dayflowTheme, 'dayflow')
+  const second = await harness.send({
+    type: 'START_FOCUS',
+    endTime: Date.now() + 60_000,
+    sites: ['youtube.com'],
+    theme: 'white',
+  })
+  assert.equal(second.ok, true)
+  assert.equal(second.theme, undefined)
+  assert.equal(
+    harness.rules[0].action.redirect.url,
+    'chrome-extension://test/blocked.html?domain=youtube.com',
+  )
 })
 
 test('background stops blocking and clears the alarm', async () => {
@@ -267,10 +276,7 @@ test('background blocks distracting tabs that are already open', async () => {
     [1, 3],
   )
   for (const tab of harness.updatedTabs) {
-    assert.equal(
-      tab.url,
-      'chrome-extension://test/blocked.html?domain=youtube.com&theme=nord',
-    )
+    assert.equal(tab.url, 'chrome-extension://test/blocked.html?domain=youtube.com')
   }
 })
 
@@ -290,7 +296,7 @@ test('content script bridges postMessage to the background script', async () => 
       lastError: undefined,
       sendMessage: (message, callback) => {
         backgroundMessage = message
-        callback({ ok: true, version: '0.3.1' })
+        callback({ ok: true, version: '0.3.2' })
       },
     },
   }
@@ -335,19 +341,17 @@ test('content script bridges postMessage to the background script', async () => 
   assert.equal(ack.ok, true)
   assert.equal(backgroundMessage.type, 'START_FOCUS')
   assert.deepEqual(backgroundMessage.sites, ['youtube.com'])
-  assert.equal(backgroundMessage.theme, 'everforest')
+  assert.equal(backgroundMessage.theme, undefined)
 
   await listener({
     source: windowMock,
     data: {
       source: 'dayflow-web',
-      type: 'SET_THEME',
-      requestId: 'theme-1',
-      theme: 'nord',
+      type: 'STOP_FOCUS',
+      requestId: 'stop-1',
     },
   })
   await new Promise((resolve) => setImmediate(resolve))
 
-  assert.equal(backgroundMessage.type, 'SET_THEME')
-  assert.equal(backgroundMessage.theme, 'nord')
+  assert.equal(backgroundMessage.type, 'STOP_FOCUS')
 })

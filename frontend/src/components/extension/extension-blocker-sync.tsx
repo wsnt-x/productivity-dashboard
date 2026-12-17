@@ -3,11 +3,7 @@ import { useEffect, useRef } from 'react'
 
 import { useExtensionStatus } from '@/hooks/use-extension-status'
 import { fetchBlockerState, fetchBlockedSites } from '@/lib/api'
-import {
-  setExtensionTheme,
-  startFocusBlocking,
-  stopFocusBlocking,
-} from '@/lib/extension-bridge'
+import { startFocusBlocking, stopFocusBlocking } from '@/lib/extension-bridge'
 import {
   BLOCKER_SITES_QUERY_KEY,
   BLOCKER_STATE_QUERY_KEY,
@@ -29,14 +25,6 @@ export function ExtensionBlockerSync() {
     queryFn: fetchBlockedSites,
   })
   const lastSignature = useRef<string | null>(null)
-
-  useEffect(() => {
-    if (status !== 'installed') return
-
-    void setExtensionTheme().catch((error: unknown) => {
-      console.error('Не удалось передать тему расширению', error)
-    })
-  }, [status])
 
   useEffect(() => {
     if (status !== 'installed' || !stateQuery.data || !sitesQuery.data) return

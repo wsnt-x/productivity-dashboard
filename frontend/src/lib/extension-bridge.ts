@@ -64,17 +64,7 @@ export async function startFocusBlocking(input: {
   sites: string[]
   siteUrl: string
 }): Promise<boolean> {
-  const response = await sendRequest(
-    'START_FOCUS',
-    { ...input, theme: 'dayflow' },
-    'ACK',
-    1500,
-  )
-  return response?.ok === true
-}
-
-export async function setExtensionTheme(): Promise<boolean> {
-  const response = await sendRequest('SET_THEME', { theme: 'dayflow' }, 'ACK', 1500)
+  const response = await sendRequest('START_FOCUS', input, 'ACK', 1500)
   return response?.ok === true
 }
 

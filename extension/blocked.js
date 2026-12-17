@@ -1,22 +1,9 @@
 ;(() => {
   const api = globalThis.browser ?? globalThis.chrome
   const DEFAULT_SITE_URL = 'https://dayflowfocus.vercel.app'
-  const THEME_KEY = 'dayflowTheme'
-  const THEMES = new Set(['dayflow', 'nord', 'catppuccin', 'everforest', 'flocus'])
-  const DEFAULT_THEME = 'dayflow'
-
-  function normalizeTheme(value) {
-    return typeof value === 'string' && THEMES.has(value) ? value : DEFAULT_THEME
-  }
-
-  function applyTheme(value) {
-    const theme = normalizeTheme(value)
-    document.documentElement.dataset.theme = theme
-    document.documentElement.style.colorScheme = 'dark'
-  }
-
   const params = new URLSearchParams(window.location.search)
-  applyTheme(params.get('theme'))
+
+  document.documentElement.style.colorScheme = 'dark'
 
   document.addEventListener('DOMContentLoaded', () => {
     const domain = params.get('domain')
@@ -63,9 +50,8 @@
 
     async function init() {
       try {
-        const data = await api.storage.local.get(['dayflowSession', THEME_KEY])
+        const data = await api.storage.local.get('dayflowSession')
         session = data ? data.dayflowSession : null
-        if (data && data[THEME_KEY]) applyTheme(data[THEME_KEY])
       } catch {
         session = null
       }
@@ -80,12 +66,6 @@
         window.history.back()
       } else {
         window.location.href = returnLink.href
-      }
-    })
-
-    api.storage.onChanged.addListener((changes, area) => {
-      if (area === 'local' && changes[THEME_KEY]) {
-        applyTheme(changes[THEME_KEY].newValue)
       }
     })
 

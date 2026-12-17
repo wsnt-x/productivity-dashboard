@@ -3,13 +3,49 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
     <title>Сайт заблокирован — Dayflow</title>
     <script src="blocked.js"></script>
     <link rel="stylesheet" href="blocked.css" />
   </head>
   <body>
     <main class="card">
-      <span class="badge">Dayflow · фокус</span>
+      <header class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64">
+            <defs>
+              <linearGradient id="brand-bg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#34343A" />
+                <stop offset="0.48" stop-color="#1C1C1F" />
+                <stop offset="1" stop-color="#09090B" />
+              </linearGradient>
+              <linearGradient id="brand-rim" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.36" />
+                <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.06" />
+              </linearGradient>
+              <mask id="brand-moon" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+                <circle cx="32.5" cy="33.2" r="16.3" fill="#FFFFFF" />
+                <circle cx="48" cy="16.5" r="20.5" fill="#000000" />
+              </mask>
+            </defs>
+            <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.75" fill="url(#brand-bg)" />
+            <rect
+              x="1.5"
+              y="1.5"
+              width="61"
+              height="61"
+              rx="14"
+              fill="none"
+              stroke="url(#brand-rim)"
+              stroke-width="1.5"
+            />
+            <circle cx="32.5" cy="33.2" r="16.3" fill="#F4F4F5" mask="url(#brand-moon)" />
+          </svg>
+        </span>
+        <span class="brand-name">Dayflow</span>
+        <span class="badge">Фокус</span>
+      </header>
+
       <h1>Сайт заблокирован</h1>
       <p class="lead">
         <strong id="domain">Этот сайт</strong> входит в список отвлекающих. Вернитесь к
@@ -29,7 +65,7 @@
       </div>
 
       <p class="hint">
-        Список доменов и длительность сессии настраиваются в Dayflow → Settings.
+        Список доменов и длительность сессии настраиваются в Dayflow → Настройки.
         Расширение не имеет собственных настроек.
       </p>
     </main>
