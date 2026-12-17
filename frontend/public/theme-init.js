@@ -2,7 +2,10 @@
   try {
     var themeKey = 'dayflow.theme.v2'
     var theme = window.localStorage.getItem(themeKey)
-    if (['dark', 'white', 'paper'].indexOf(theme) === -1) {
+    if (theme === 'paper') {
+      theme = 'white'
+    }
+    if (['dark', 'white'].indexOf(theme) === -1) {
       theme = 'dark'
     }
     document.documentElement.dataset.theme = theme

@@ -33,12 +33,6 @@ const THEME_PREVIEWS: Record<
     button: '#f4f4f5',
     border: '#e4e4e7',
   },
-  paper: {
-    background: '#faf9f7',
-    foreground: '#1c1917',
-    button: '#e7e5e0',
-    border: '#e7e5e4',
-  },
 }
 
 function themePreviewStyle(theme: Theme): CSSProperties {
@@ -131,7 +125,7 @@ export function AppearanceSettings() {
         <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
           Тема
         </p>
-        <div role="group" aria-label="Тема оформления" className="grid gap-3 sm:grid-cols-3">
+        <div role="group" aria-label="Тема оформления" className="grid gap-3 sm:grid-cols-2">
           {THEME_OPTIONS.map((option) => {
             const selected = option.id === theme
             const preview = THEME_PREVIEWS[option.id]

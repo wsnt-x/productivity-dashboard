@@ -1,4 +1,4 @@
-export const THEMES = ['dark', 'white', 'paper'] as const
+export const THEMES = ['dark', 'white'] as const
 export type Theme = (typeof THEMES)[number]
 
 export const THEME_STORAGE_KEY = 'dayflow.theme.v2'
@@ -20,11 +20,6 @@ export const THEME_OPTIONS: ThemeOption[] = [
     label: 'Белая',
     description: 'Чистый белый фон и графитовые акценты',
   },
-  {
-    id: 'paper',
-    label: 'Мягкая белая',
-    description: 'Тёплый молочный фон для глаз',
-  },
 ]
 
 export function isTheme(value: unknown): value is Theme {
@@ -34,7 +29,9 @@ export function isTheme(value: unknown): value is Theme {
 export function getStoredTheme(): Theme {
   try {
     const stored = window.localStorage.getItem(THEME_STORAGE_KEY)
-    return isTheme(stored) ? stored : 'dark'
+    if (isTheme(stored)) return stored
+    // Users who had the removed soft-white theme move to the regular white one.
+    return stored === 'paper' ? 'white' : 'dark'
   } catch {
     return 'dark'
   }
