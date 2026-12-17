@@ -297,6 +297,24 @@ function PomodoroStateProvider({
     })
   }, [])
 
+  const removeTaskFromPlan = useCallback((taskId: string) => {
+    setTimer((current) => {
+      const index = current.taskIds.indexOf(taskId)
+      if (index === -1) return current
+
+      const taskIds = current.taskIds.filter((id) => id !== taskId)
+      if (taskIds.length === 0) return { ...current, taskIds, taskIndex: 0 }
+
+      const taskIndex =
+        index < current.taskIndex
+          ? current.taskIndex - 1
+          : index === current.taskIndex
+            ? Math.min(current.taskIndex, taskIds.length - 1)
+            : current.taskIndex
+      return { ...current, taskIds, taskIndex }
+    })
+  }, [])
+
   const startFocus = useCallback(
     (taskIds: string[]) => {
       primePomodoroSound()
@@ -360,6 +378,7 @@ function PomodoroStateProvider({
       skip,
       selectPlan,
       selectPlanTask,
+      removeTaskFromPlan,
       startFocus,
     }),
     [
@@ -378,6 +397,7 @@ function PomodoroStateProvider({
       skip,
       selectPlan,
       selectPlanTask,
+      removeTaskFromPlan,
       startFocus,
     ],
   )

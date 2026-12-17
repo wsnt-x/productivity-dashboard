@@ -64,10 +64,21 @@ export function useTasks() {
     onSuccess: invalidate,
     onError: logError,
   })
-  const deleteMutation = useMutation({
+  const deleteMutation = useMutation<void, Error, string, { previous: Task[] | undefined }>({
     mutationFn: deleteTaskRequest,
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: TASKS_QUERY_KEY })
+      const previous = queryClient.getQueryData<Task[]>(TASKS_QUERY_KEY)
+      queryClient.setQueryData<Task[]>(TASKS_QUERY_KEY, (current) =>
+        (current ?? []).filter((task) => task.id !== id),
+      )
+      return { previous }
+    },
+    onError: (error, _id, context) => {
+      queryClient.setQueryData(TASKS_QUERY_KEY, context?.previous ?? [])
+      logError(error)
+    },
     onSuccess: invalidate,
-    onError: logError,
   })
 
   const tasks = query.data ?? []

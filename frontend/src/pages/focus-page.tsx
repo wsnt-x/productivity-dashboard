@@ -41,9 +41,10 @@ export function FocusPage() {
     skip,
     selectPlan,
     selectPlanTask,
+    removeTaskFromPlan,
     startFocus,
   } = usePomodoro()
-  const { tasks, toggleTask, createTask } = useTasks()
+  const { tasks, toggleTask, createTask, deleteTask } = useTasks()
   const {
     supported: pipSupported,
     isActive: pipActive,
@@ -131,6 +132,11 @@ export function FocusPage() {
       )
       if (next) selectPlanTask(next.id)
     }
+  }
+
+  function handleDeleteTask(taskId: string) {
+    removeTaskFromPlan(taskId)
+    deleteTask(taskId)
   }
 
   function handleStart() {
@@ -306,6 +312,7 @@ export function FocusPage() {
                 currentTaskId={current}
                 onSelectTask={selectPlanTask}
                 onToggleTask={handleToggleTask}
+                onDeleteTask={handleDeleteTask}
               />
             )}
           </div>

@@ -1,3 +1,6 @@
+import { Trash2 } from 'lucide-react'
+
+import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import type { Task } from '@/lib/tasks'
 import { cn } from '@/lib/utils'
@@ -7,6 +10,7 @@ type FocusPlanListProps = {
   currentTaskId: string | null
   onSelectTask: (taskId: string) => void
   onToggleTask: (taskId: string) => void
+  onDeleteTask: (taskId: string) => void
   className?: string
   variant?: 'panel' | 'cards'
 }
@@ -17,6 +21,7 @@ export function FocusPlanList({
   currentTaskId,
   onSelectTask,
   onToggleTask,
+  onDeleteTask,
   className,
   variant = 'panel',
 }: FocusPlanListProps) {
@@ -96,6 +101,16 @@ export function FocusPlanList({
                 Сейчас
               </span>
             )}
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              className="shrink-0 text-muted-foreground hover:text-destructive"
+              onClick={() => onDeleteTask(task.id)}
+              aria-label={`Удалить задачу «${task.title}»`}
+              title="Удалить задачу"
+            >
+              <Trash2 />
+            </Button>
           </li>
         )
       })}

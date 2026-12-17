@@ -24,6 +24,8 @@ export type PomodoroContextValue = {
   selectPlan: (taskIds: string[]) => void
   /** Makes another task from the block the current one. */
   selectPlanTask: (taskId: string) => void
+  /** Removes a deleted task from the current focus block plan. */
+  removeTaskFromPlan: (taskId: string) => void
   /** Starts a fresh focus block with the given task list. */
   startFocus: (taskIds: string[]) => void
 }
