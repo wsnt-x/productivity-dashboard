@@ -1,4 +1,5 @@
 import {
+  ListTodo,
   Maximize2,
   Minimize2,
   Pause,
@@ -7,8 +8,9 @@ import {
   Plus,
   RotateCcw,
   Settings,
+  X,
 } from 'lucide-react'
-import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react'
 
 import { ExtensionInstallHint } from '@/components/extension/extension-install-hint'
 import { FocusPlanList } from '@/components/pomodoro/focus-plan-list'
@@ -59,6 +61,9 @@ export function FocusPage() {
   const [newTaskTitle, setNewTaskTitle] = useState('')
   const [isResetDialogOpen, setResetDialogOpen] = useState(false)
   const [isSettingsOpen, setSettingsOpen] = useState(false)
+  const [isTasksOpen, setTasksOpen] = useState(false)
+  const tasksPanelRef = useRef<HTMLElement>(null)
+  const tasksButtonRef = useRef<HTMLButtonElement>(null)
 
   const activeTasks = tasks.filter((task) => task.status !== 'completed')
   const planTasks = timer.taskIds
@@ -91,6 +96,34 @@ export function FocusPage() {
     document.addEventListener('fullscreenchange', handleFullscreenChange)
     return () => document.removeEventListener('fullscreenchange', handleFullscreenChange)
   }, [])
+
+  useEffect(() => {
+    if (!isTasksOpen) return
+
+    function handlePointerDown(event: PointerEvent) {
+      const target = event.target as Node
+      if (
+        tasksPanelRef.current?.contains(target) ||
+        tasksButtonRef.current?.contains(target)
+      ) {
+        return
+      }
+      setTasksOpen(false)
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return
+      setTasksOpen(false)
+      tasksButtonRef.current?.focus()
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [isTasksOpen])
 
   async function toggleFullscreen() {
     try {
@@ -310,43 +343,8 @@ export function FocusPage() {
           </div>
         </div>
 
-        <div className="flex w-full flex-col items-center gap-5 border-t border-border pt-5">
-          <div className="w-full max-w-xl">
-            <form onSubmit={handleAddTask} className="mb-3 flex gap-2">
-              <Input
-                value={newTaskTitle}
-                onChange={(event) => setNewTaskTitle(event.target.value)}
-                aria-label="Название новой задачи"
-                placeholder="Новая задача"
-                maxLength={200}
-                className="h-9 bg-card"
-              />
-              <Button
-                type="submit"
-                className="h-9 shrink-0"
-                disabled={newTaskTitle.trim() === ''}
-              >
-                <Plus />
-                Добавить
-              </Button>
-            </form>
-
-            {visibleTasks.length > 0 && (
-              <FocusPlanList
-                variant="cards"
-                className="max-h-64"
-                tasks={visibleTasks}
-                currentTaskId={current}
-                onSelectTask={selectPlanTask}
-                onToggleTask={handleToggleTask}
-                onDeleteTask={handleDeleteTask}
-              />
-            )}
-          </div>
-
-          <div className="w-full max-w-sm">
-            <ExtensionInstallHint compact />
-          </div>
+        <div className="mx-auto w-full max-w-sm">
+          <ExtensionInstallHint compact />
         </div>
       </main>
 
@@ -356,6 +354,79 @@ export function FocusPage() {
         onRestartCurrentTimer={restartCurrentTimer}
         onRestartSession={() => restartSession(activeTasks.map((task) => task.id))}
       />
+
+      <div className="fixed bottom-4 left-4 z-40 sm:bottom-6 sm:left-6">
+        <Button
+          ref={tasksButtonRef}
+          variant="outline"
+          size="icon-lg"
+          className={cn(
+            'size-10 rounded-full bg-card shadow-lg',
+            isTasksOpen && 'ring-2 ring-primary ring-offset-2 ring-offset-background',
+          )}
+          onClick={() => setTasksOpen((open) => !open)}
+          aria-label="Панель задач"
+          aria-expanded={isTasksOpen}
+          aria-controls="tasks-panel"
+          title="Задачи"
+        >
+          <ListTodo className="size-5" />
+        </Button>
+      </div>
+
+      {isTasksOpen && (
+        <section
+          id="tasks-panel"
+          ref={tasksPanelRef}
+          aria-label="Задачи"
+          className="fixed bottom-20 left-4 z-40 flex max-h-[min(32rem,calc(100vh-7rem))] w-[min(24rem,calc(100vw-2rem))] flex-col gap-3 rounded-2xl border border-border bg-card/95 p-4 shadow-2xl backdrop-blur-xl sm:bottom-24 sm:left-6"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold">Задачи</h2>
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              className="-mr-1 text-muted-foreground hover:text-foreground"
+              onClick={() => setTasksOpen(false)}
+              aria-label="Закрыть панель задач"
+              title="Закрыть"
+            >
+              <X className="size-4" />
+            </Button>
+          </div>
+
+          <form onSubmit={handleAddTask} className="flex shrink-0 gap-2">
+            <Input
+              value={newTaskTitle}
+              onChange={(event) => setNewTaskTitle(event.target.value)}
+              aria-label="Название новой задачи"
+              placeholder="Новая задача"
+              maxLength={200}
+              className="h-9 bg-background"
+            />
+            <Button
+              type="submit"
+              className="h-9 shrink-0"
+              disabled={newTaskTitle.trim() === ''}
+            >
+              <Plus />
+              Добавить
+            </Button>
+          </form>
+
+          {visibleTasks.length > 0 && (
+            <FocusPlanList
+              variant="panel"
+              className="max-h-72 overflow-y-auto pr-1"
+              tasks={visibleTasks}
+              currentTaskId={current}
+              onSelectTask={selectPlanTask}
+              onToggleTask={handleToggleTask}
+              onDeleteTask={handleDeleteTask}
+            />
+          )}
+        </section>
+      )}
 
       <div className="fixed right-4 bottom-4 z-40 flex items-center gap-2 sm:right-6 sm:bottom-6">
         <Button

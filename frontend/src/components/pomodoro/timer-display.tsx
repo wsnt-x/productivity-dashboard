@@ -20,7 +20,7 @@ export function TimerDisplay({
 
   if (clockTheme === 'ring') {
     return (
-      <PomodoroRing progress={progress} size={compact ? 184 : 252}>
+      <PomodoroRing progress={progress} size={compact ? 184 : 276}>
         <p
           className={cn(
             'font-bold tracking-tight tabular-nums',
@@ -44,7 +44,7 @@ export function TimerDisplay({
         <p
           className={cn(
             'font-mono leading-none font-semibold tracking-wider tabular-nums',
-            compact ? 'text-4xl' : 'text-[clamp(2.75rem,8vw,4.5rem)]',
+            compact ? 'text-4xl' : 'text-[clamp(3rem,9vw,5rem)]',
           )}
         >
           {value}
@@ -58,7 +58,7 @@ export function TimerDisplay({
       <p
         className={cn(
           'leading-none font-extralight tracking-wide tabular-nums',
-          compact ? 'text-5xl' : 'text-[clamp(3.75rem,11vw,6.75rem)]',
+          compact ? 'text-5xl' : 'text-[clamp(4.25rem,12vw,7.25rem)]',
         )}
       >
         {value}
@@ -70,7 +70,7 @@ export function TimerDisplay({
     <p
       className={cn(
         'leading-none font-bold tracking-tight tabular-nums',
-        compact ? 'text-5xl' : 'text-[clamp(3.5rem,10vw,6rem)]',
+        compact ? 'text-5xl' : 'text-[clamp(4rem,11vw,6.75rem)]',
       )}
     >
       {value}
