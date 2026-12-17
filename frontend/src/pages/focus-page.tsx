@@ -169,8 +169,8 @@ export function FocusPage() {
         : 'Начать блок'
       : 'Начать перерыв'
   const timerButtonClass =
-    'size-14 rounded-2xl bg-secondary p-0 text-foreground hover:bg-accent sm:size-16'
-  const timerIconClass = 'size-6 sm:size-7'
+    'size-12 rounded-2xl bg-secondary p-0 text-foreground hover:bg-accent sm:size-14'
+  const timerIconClass = 'size-5 sm:size-6'
 
   return (
     <div className="flex min-h-svh flex-col">
@@ -193,7 +193,7 @@ export function FocusPage() {
           <h1 className="sr-only">Таймер фокуса</h1>
 
           <div className="flex flex-col items-center gap-2">
-            <p className="text-[clamp(4.5rem,13vw,7.5rem)] leading-none font-bold tracking-tight tabular-nums">
+            <p className="text-[clamp(3.5rem,10vw,6rem)] leading-none font-bold tracking-tight tabular-nums">
               {formatClock(remainingMs)}
             </p>
             <p className="text-xs text-muted-foreground">{statusLabel}</p>
