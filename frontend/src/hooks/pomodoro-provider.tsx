@@ -167,7 +167,11 @@ function PomodoroStateProvider({
       )
       void persistSession(result.session)
       if (preferences.soundEnabled) {
-        playPomodoroChime(result.session.sessionType === 'focus' ? 'focus' : 'break')
+        playPomodoroChime(
+          result.session.sessionType === 'focus' ? 'focus' : 'break',
+          preferences.soundId,
+          preferences.soundVolume,
+        )
       }
     }
 

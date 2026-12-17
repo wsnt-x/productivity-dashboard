@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Volume2 } from 'lucide-react'
 
 import { AppearanceSettings } from '@/components/settings/appearance-settings'
 import { BlockerSettings } from '@/components/settings/blocker-settings'
@@ -8,6 +9,13 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { usePomodoro } from '@/hooks/use-pomodoro'
 import { DEFAULT_POMODORO_SETTINGS, type PomodoroSettings } from '@/lib/pomodoro'
+import {
+  POMODORO_SOUND_OPTIONS,
+  playPomodoroChime,
+  primePomodoroSound,
+  type PomodoroSound,
+} from '@/lib/pomodoro-sound'
+import { cn } from '@/lib/utils'
 
 type SettingsForm = {
   work: string
@@ -95,6 +103,16 @@ export function SettingsContent() {
     setForm(toForm(DEFAULT_POMODORO_SETTINGS))
     setError(null)
     setSaved(false)
+  }
+
+  function previewSound(soundId: PomodoroSound = preferences.soundId) {
+    primePomodoroSound()
+    playPomodoroChime('test', soundId, preferences.soundVolume)
+  }
+
+  function selectSound(soundId: PomodoroSound) {
+    updatePreferences({ soundId })
+    previewSound(soundId)
   }
 
   return (
@@ -220,20 +238,111 @@ export function SettingsContent() {
             </span>
           </label>
 
-          <label htmlFor="pomodoro-sound" className="flex items-start gap-2 text-sm">
-            <Checkbox
-              id="pomodoro-sound"
-              className="mt-0.5"
-              checked={preferences.soundEnabled}
-              onCheckedChange={(checked) => updatePreferences({ soundEnabled: checked })}
-            />
-            <span>
-              Звуковой сигнал по окончании интервала
-              <span className="block text-xs text-muted-foreground">
-                Короткий встроенный сигнал браузера, без внешних аудиофайлов.
+          <div className="flex flex-col gap-3">
+            <label htmlFor="pomodoro-sound" className="flex items-start gap-2 text-sm">
+              <Checkbox
+                id="pomodoro-sound"
+                className="mt-0.5"
+                checked={preferences.soundEnabled}
+                onCheckedChange={(checked) =>
+                  updatePreferences({ soundEnabled: checked })
+                }
+              />
+              <span>
+                Звуковой сигнал при смене обстановки
+                <span className="block text-xs text-muted-foreground">
+                  Короткий встроенный сигнал при переходе между фокусом и перерывом.
+                </span>
               </span>
-            </span>
-          </label>
+            </label>
+
+            {preferences.soundEnabled && (
+              <div className="ml-6 flex flex-col gap-4 rounded-xl border border-border bg-background/40 p-3.5">
+                <div className="flex flex-col gap-2">
+                  <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                    Звук
+                  </span>
+                  <div
+                    role="group"
+                    aria-label="Выбор звука"
+                    className="grid gap-2 sm:grid-cols-2"
+                  >
+                    {POMODORO_SOUND_OPTIONS.map((option) => {
+                      const selected = preferences.soundId === option.id
+
+                      return (
+                        <button
+                          key={option.id}
+                          type="button"
+                          aria-pressed={selected}
+                          onClick={() => selectSound(option.id)}
+                          className={cn(
+                            'rounded-lg border px-3 py-2 text-left transition-colors outline-none',
+                            'focus-visible:ring-3 focus-visible:ring-ring/50',
+                            selected
+                              ? 'border-primary bg-accent'
+                              : 'border-border hover:bg-muted',
+                          )}
+                        >
+                          <span className="flex items-center justify-between gap-2">
+                            <span className="text-sm font-medium">{option.label}</span>
+                            {selected && (
+                              <span
+                                className="size-2 rounded-full bg-primary"
+                                aria-hidden="true"
+                              />
+                            )}
+                          </span>
+                          <span className="mt-0.5 block text-xs text-muted-foreground">
+                            {option.description}
+                          </span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center justify-between gap-3">
+                    <label htmlFor="pomodoro-volume" className="text-sm font-medium">
+                      Громкость
+                    </label>
+                    <span className="text-xs tabular-nums text-muted-foreground">
+                      {preferences.soundVolume}%
+                    </span>
+                  </div>
+                  <input
+                    id="pomodoro-volume"
+                    type="range"
+                    min={0}
+                    max={100}
+                    step={5}
+                    value={preferences.soundVolume}
+                    onChange={(event) =>
+                      updatePreferences({ soundVolume: Number(event.target.value) })
+                    }
+                    className="volume-slider"
+                    style={{
+                      background: `linear-gradient(to right, var(--primary) ${preferences.soundVolume}%, var(--border) ${preferences.soundVolume}%)`,
+                    }}
+                    aria-label="Громкость звука"
+                  />
+                </div>
+
+                <div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => previewSound()}
+                  >
+                    <Volume2 />
+                    Прослушать
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
 
           <label htmlFor="keep-screen-awake" className="flex items-start gap-2 text-sm">
             <Checkbox

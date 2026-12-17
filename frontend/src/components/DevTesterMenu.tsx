@@ -17,7 +17,7 @@ import { playPomodoroChime, primePomodoroSound } from '@/lib/pomodoro-sound'
 import { cn } from '@/lib/utils'
 
 export function DevTesterMenu() {
-  const { timer, start, resume, skip } = usePomodoro()
+  const { timer, start, resume, skip, preferences } = usePomodoro()
   const { createTask } = useTasks()
   const navigate = useNavigate()
   const [isOpen, setOpen] = useState(false)
@@ -26,7 +26,7 @@ export function DevTesterMenu() {
 
   function testSound() {
     primePomodoroSound()
-    playPomodoroChime('test')
+    playPomodoroChime('test', preferences.soundId, preferences.soundVolume)
   }
 
   function testBreakTransition() {
