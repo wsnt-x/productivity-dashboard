@@ -169,16 +169,6 @@ export function FocusPage() {
     <div className="flex min-h-svh flex-col">
       <header className="flex items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
         <span className="text-sm font-semibold tracking-tight">Dayflow</span>
-        <div className="flex items-center gap-1">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            onClick={toggleFullscreen}
-            aria-label={isFullscreen ? 'Выйти из полноэкранного режима' : 'Полноэкранный режим'}
-          >
-            {isFullscreen ? <Minimize2 /> : <Maximize2 />}
-          </Button>
-        </div>
       </header>
 
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 pb-10">
@@ -342,17 +332,30 @@ export function FocusPage() {
         onRestartSession={() => restartSession(activeTasks.map((task) => task.id))}
       />
 
-      <Link
-        to="/settings"
-        aria-label="Настройки Pomodoro"
-        title="Настройки Pomodoro"
-        className={cn(
-          buttonVariants({ variant: 'outline', size: 'icon-lg' }),
-          'fixed right-4 bottom-4 z-40 size-10 rounded-full bg-card shadow-lg sm:right-6 sm:bottom-6',
-        )}
-      >
-        <Settings className="size-5" />
-      </Link>
+      <div className="fixed bottom-4 left-4 z-40 flex items-center gap-2 sm:bottom-6 sm:left-6">
+        <Button
+          variant="outline"
+          size="icon-lg"
+          className="size-10 rounded-full bg-card shadow-lg"
+          onClick={toggleFullscreen}
+          aria-label={isFullscreen ? 'Выйти из полноэкранного режима' : 'Полноэкранный режим'}
+          title={isFullscreen ? 'Выйти из полноэкранного режима' : 'Полноэкранный режим'}
+        >
+          {isFullscreen ? <Minimize2 className="size-5" /> : <Maximize2 className="size-5" />}
+        </Button>
+
+        <Link
+          to="/settings"
+          aria-label="Настройки Pomodoro"
+          title="Настройки Pomodoro"
+          className={cn(
+            buttonVariants({ variant: 'outline', size: 'icon-lg' }),
+            'size-10 rounded-full bg-card shadow-lg',
+          )}
+        >
+          <Settings className="size-5" />
+        </Link>
+      </div>
 
       {DevTesterMenu && (
         <Suspense fallback={null}>
