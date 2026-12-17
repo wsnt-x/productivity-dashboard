@@ -1,4 +1,5 @@
 import {
+  Focus,
   ListTodo,
   Maximize2,
   Minimize2,
@@ -9,6 +10,7 @@ import {
   RotateCcw,
   Settings,
   SkipForward,
+  Timer,
   X,
 } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react'
@@ -23,10 +25,13 @@ import { Input } from '@/components/ui/input'
 import { useClockProgress } from '@/hooks/use-clock-progress'
 import { useClockSize } from '@/hooks/use-clock-size'
 import { useClockTheme } from '@/hooks/use-clock-theme'
+import { useFocusMode } from '@/hooks/use-focus-mode'
 import { useMiniTimer } from '@/hooks/use-mini-timer'
 import { usePomodoro } from '@/hooks/use-pomodoro'
+import { useStopwatch } from '@/hooks/use-stopwatch'
 import { useTasks } from '@/hooks/use-tasks'
-import { currentTaskId } from '@/lib/pomodoro'
+import { currentTaskId, formatClock } from '@/lib/pomodoro'
+import { formatStopwatch } from '@/lib/stopwatch'
 import { cn } from '@/lib/utils'
 
 const DevTesterMenu = import.meta.env.DEV
@@ -55,6 +60,8 @@ export function FocusPage() {
   const { clockTheme } = useClockTheme()
   const { clockSize } = useClockSize()
   const { showProgressBar } = useClockProgress()
+  const { mode, setMode } = useFocusMode()
+  const stopwatch = useStopwatch()
   const {
     supported: pipSupported,
     isActive: pipActive,
@@ -199,6 +206,17 @@ export function FocusPage() {
     start()
   }
 
+  function handleToggleMode() {
+    if (mode === 'pomodoro') {
+      if (timer.status === 'running') pause()
+      setMode('stopwatch')
+      return
+    }
+
+    if (stopwatch.status === 'running') stopwatch.pause()
+    setMode('pomodoro')
+  }
+
   const startLabel =
     timer.phase === 'focus'
       ? timer.focusStreak > 0
@@ -208,6 +226,22 @@ export function FocusPage() {
   const timerButtonClass =
     'size-12 rounded-2xl bg-secondary p-0 text-foreground hover:bg-accent sm:size-14'
   const timerIconClass = 'size-5 sm:size-6'
+  const pipButton = pipSupported ? (
+    <Button
+      variant="secondary"
+      size="icon-lg"
+      className={cn(
+        timerButtonClass,
+        pipActive && 'ring-2 ring-primary ring-offset-2 ring-offset-background',
+      )}
+      onClick={() => void openMiniTimer()}
+      aria-label={pipActive ? 'Перейти к плавающему таймеру' : 'Открыть плавающий таймер'}
+      aria-pressed={pipActive}
+      title={pipActive ? 'Перейти к плавающему таймеру' : 'Плавающий таймер'}
+    >
+      <PictureInPicture2 className={timerIconClass} />
+    </Button>
+  ) : null
 
   return (
     <div className="flex min-h-svh flex-col">
@@ -217,33 +251,88 @@ export function FocusPage() {
 
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 pb-10">
         <div className="flex flex-1 flex-col items-center justify-center gap-6 py-6">
-          <h1 className="sr-only">Таймер фокуса</h1>
+          <h1 className="sr-only">{mode === 'stopwatch' ? 'Секундомер' : 'Таймер фокуса'}</h1>
 
-          <TimerDisplay
-            clockTheme={clockTheme}
-            remainingMs={remainingMs}
-            progress={progress}
-            sizeScale={clockSize / 100}
-          />
-
-          {showProgressBar && (
-            <div
-              role="progressbar"
-              aria-label="Прогресс интервала"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(progress * 100)}
-              className="h-1 w-full max-w-xs overflow-hidden rounded-full bg-border"
-            >
-              <div
-                className="h-full rounded-full bg-primary transition-[width] duration-500 ease-linear"
-                style={{ width: `${Math.min(100, Math.max(0, progress * 100))}%` }}
+          {mode === 'stopwatch' ? (
+            <>
+              <TimerDisplay
+                clockTheme={clockTheme}
+                value={formatStopwatch(stopwatch.elapsedMs)}
+                progress={0}
+                sizeScale={clockSize / 100}
               />
-            </div>
-          )}
 
-          <div className="flex flex-col items-center gap-4">
-            <div className="flex flex-wrap items-center justify-center gap-3">
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                {stopwatch.status === 'running' ? (
+                  <Button
+                    variant="secondary"
+                    size="icon-lg"
+                    className={timerButtonClass}
+                    onClick={stopwatch.pause}
+                    aria-label="Пауза"
+                    title="Пауза"
+                  >
+                    <Pause className={timerIconClass} />
+                  </Button>
+                ) : (
+                  <Button
+                    variant="secondary"
+                    size="icon-lg"
+                    className={timerButtonClass}
+                    onClick={stopwatch.start}
+                    aria-label={
+                      stopwatch.status === 'paused' ? 'Продолжить' : 'Запустить секундомер'
+                    }
+                    title={
+                      stopwatch.status === 'paused' ? 'Продолжить' : 'Запустить секундомер'
+                    }
+                  >
+                    <Play className={timerIconClass} />
+                  </Button>
+                )}
+
+                <Button
+                  variant="secondary"
+                  size="icon-lg"
+                  className={timerButtonClass}
+                  onClick={stopwatch.reset}
+                  disabled={stopwatch.status === 'idle' && stopwatch.elapsedMs === 0}
+                  aria-label="Сброс"
+                  title="Сброс"
+                >
+                  <RotateCcw className={timerIconClass} />
+                </Button>
+
+                {pipButton}
+              </div>
+            </>
+          ) : (
+            <>
+              <TimerDisplay
+                clockTheme={clockTheme}
+                value={formatClock(remainingMs)}
+                progress={progress}
+                sizeScale={clockSize / 100}
+              />
+
+              {showProgressBar && (
+                <div
+                  role="progressbar"
+                  aria-label="Прогресс интервала"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(progress * 100)}
+                  className="h-1 w-full max-w-xs overflow-hidden rounded-full bg-border"
+                >
+                  <div
+                    className="h-full rounded-full bg-primary transition-[width] duration-500 ease-linear"
+                    style={{ width: `${Math.min(100, Math.max(0, progress * 100))}%` }}
+                  />
+                </div>
+              )}
+
+              <div className="flex flex-col items-center gap-4">
+                <div className="flex flex-wrap items-center justify-center gap-3">
               {timer.status === 'running' ? (
                 <Button
                   variant="secondary"
@@ -305,25 +394,7 @@ export function FocusPage() {
                 <RotateCcw className={timerIconClass} />
               </Button>
 
-              {pipSupported && (
-                <Button
-                  variant="secondary"
-                  size="icon-lg"
-                  className={cn(
-                    timerButtonClass,
-                    pipActive && 'ring-2 ring-primary ring-offset-2 ring-offset-background',
-                  )}
-                  onClick={() => void openMiniTimer()}
-                  aria-label={
-                    pipActive ? 'Перейти к плавающему таймеру' : 'Открыть плавающий таймер'
-                  }
-                  aria-pressed={pipActive}
-                  title={pipActive ? 'Перейти к плавающему таймеру' : 'Плавающий таймер'}
-                >
-                  <PictureInPicture2 className={timerIconClass} />
-                </Button>
-              )}
-
+              {pipButton}
             </div>
 
             <div className="flex flex-col items-center gap-2 text-sm text-muted-foreground">
@@ -359,6 +430,8 @@ export function FocusPage() {
               ) : null}
             </div>
           </div>
+            </>
+          )}
         </div>
 
         <div className="mx-auto w-full max-w-sm">
@@ -447,6 +520,23 @@ export function FocusPage() {
       )}
 
       <div className="fixed right-4 bottom-4 z-40 flex items-center gap-2 sm:right-6 sm:bottom-6">
+        <Button
+          variant="outline"
+          size="icon-lg"
+          className={cn(
+            'size-10 rounded-full bg-card shadow-lg',
+            mode === 'stopwatch' && 'ring-2 ring-primary ring-offset-2 ring-offset-background',
+          )}
+          onClick={handleToggleMode}
+          aria-label={
+            mode === 'pomodoro' ? 'Переключить на секундомер' : 'Переключить на режим фокуса'
+          }
+          aria-pressed={mode === 'stopwatch'}
+          title={mode === 'pomodoro' ? 'Секундомер' : 'Режим фокуса'}
+        >
+          {mode === 'pomodoro' ? <Timer className="size-5" /> : <Focus className="size-5" />}
+        </Button>
+
         <Button
           variant="outline"
           size="icon-lg"

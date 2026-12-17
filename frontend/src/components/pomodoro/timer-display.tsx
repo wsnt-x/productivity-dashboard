@@ -1,11 +1,10 @@
 import { PomodoroRing } from '@/components/pomodoro/pomodoro-ring'
 import type { ClockTheme } from '@/lib/clock-theme'
-import { formatClock } from '@/lib/pomodoro'
 import { cn } from '@/lib/utils'
 
 type TimerDisplayProps = {
   clockTheme: ClockTheme
-  remainingMs: number
+  value: string
   progress: number
   /** Scale factor for the clock size preference (1 = 100%). */
   sizeScale?: number
@@ -18,12 +17,11 @@ function scaled(value: number, scale: number): number {
 
 export function TimerDisplay({
   clockTheme,
-  remainingMs,
+  value,
   progress,
   sizeScale = 1,
   compact = false,
 }: TimerDisplayProps) {
-  const value = formatClock(remainingMs)
   const scale = Math.min(1.3, Math.max(0.7, sizeScale))
 
   if (clockTheme === 'ring') {

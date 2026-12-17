@@ -2,12 +2,15 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { createRoot, type Root } from 'react-dom/client'
 
 import { MiniTimerWindow } from '@/components/pomodoro/mini-timer-window'
+import { useFocusMode } from '@/hooks/use-focus-mode'
 import { MiniTimerContext, type MiniTimerContextValue } from '@/hooks/use-mini-timer'
 import { usePomodoro } from '@/hooks/use-pomodoro'
+import { useStopwatch } from '@/hooks/use-stopwatch'
 import { isBackground, type Background } from '@/lib/background'
 import { normalizeClockSize } from '@/lib/clock-size'
 import { isClockTheme, type ClockTheme } from '@/lib/clock-theme'
-import { PHASE_LABELS } from '@/lib/pomodoro'
+import { formatClock, PHASE_LABELS } from '@/lib/pomodoro'
+import { formatStopwatch } from '@/lib/stopwatch'
 import { isTheme, type Theme } from '@/lib/theme'
 
 const PIP_WIDTH = 320
@@ -127,6 +130,8 @@ type MiniTimerProviderProps = {
 export function MiniTimerProvider({ children }: MiniTimerProviderProps) {
   const { timer, remainingMs, progress, start, pause, resume, reset, skipBreak } =
     usePomodoro()
+  const { mode } = useFocusMode()
+  const stopwatch = useStopwatch()
   const [supported] = useState(() => getDocumentPictureInPicture() !== null)
   const [isActive, setIsActive] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -174,6 +179,8 @@ export function MiniTimerProvider({ children }: MiniTimerProviderProps) {
     resume,
     reset,
     skipBreak,
+    mode,
+    stopwatch,
     appearance,
   })
 
@@ -187,6 +194,8 @@ export function MiniTimerProvider({ children }: MiniTimerProviderProps) {
       resume,
       reset,
       skipBreak,
+      mode,
+      stopwatch,
       appearance,
     }
   })
@@ -197,15 +206,53 @@ export function MiniTimerProvider({ children }: MiniTimerProviderProps) {
     if (!root || !pipWindow || pipWindow.closed) return
 
     const latest = latestRef.current
+    const { appearance: pipAppearance } = latest
+
+    if (latest.mode === 'stopwatch') {
+      const sw = latest.stopwatch
+      pipWindow.document.title = 'Dayflow — Секундомер'
+      root.render(
+        <MiniTimerWindow
+          value={formatStopwatch(sw.elapsedMs)}
+          progress={0}
+          status={sw.status}
+          startLabel="Запустить секундомер"
+          canSkipBreak={false}
+          resetDisabled={sw.status === 'idle' && sw.elapsedMs === 0}
+          clockTheme={pipAppearance.clock}
+          clockSize={pipAppearance.clockSize}
+          showProgressBar={false}
+          onStart={sw.start}
+          onPause={sw.pause}
+          onResume={sw.start}
+          onReset={sw.reset}
+          onSkipBreak={() => {}}
+        />,
+      )
+      return
+    }
+
     pipWindow.document.title = `Dayflow — ${PHASE_LABELS[latest.timer.phase]}`
     root.render(
       <MiniTimerWindow
-        timer={latest.timer}
-        remainingMs={latest.remainingMs}
+        value={formatClock(latest.remainingMs)}
         progress={latest.progress}
-        clockTheme={latest.appearance.clock}
-        clockSize={latest.appearance.clockSize}
-        showProgressBar={latest.appearance.progressBar}
+        status={latest.timer.status}
+        startLabel={
+          latest.timer.phase === 'focus'
+            ? latest.timer.focusStreak > 0
+              ? 'Продолжить блок'
+              : 'Начать блок'
+            : 'Начать перерыв'
+        }
+        canSkipBreak={latest.timer.phase !== 'focus'}
+        resetDisabled={
+          latest.timer.status === 'idle' &&
+          latest.remainingMs === latest.timer.durationMs
+        }
+        clockTheme={pipAppearance.clock}
+        clockSize={pipAppearance.clockSize}
+        showProgressBar={pipAppearance.progressBar}
         onStart={latest.start}
         onPause={latest.pause}
         onResume={latest.resume}
@@ -267,7 +314,17 @@ export function MiniTimerProvider({ children }: MiniTimerProviderProps) {
   useEffect(() => {
     if (!isActive) return
     renderPip()
-  }, [isActive, timer, remainingMs, progress, appearance, renderPip])
+  }, [
+    isActive,
+    mode,
+    timer,
+    remainingMs,
+    progress,
+    stopwatch.status,
+    stopwatch.elapsedMs,
+    appearance,
+    renderPip,
+  ])
 
   const open = useCallback(async () => {
     const api = getDocumentPictureInPicture()

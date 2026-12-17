@@ -3,12 +3,15 @@ import { Pause, Play, RotateCcw, SkipForward } from 'lucide-react'
 import { TimerDisplay } from '@/components/pomodoro/timer-display'
 import { Button } from '@/components/ui/button'
 import type { ClockTheme } from '@/lib/clock-theme'
-import type { PomodoroTimerState } from '@/lib/pomodoro'
+import type { StopwatchStatus } from '@/lib/stopwatch'
 
 type MiniTimerWindowProps = {
-  timer: PomodoroTimerState
-  remainingMs: number
+  value: string
   progress: number
+  status: StopwatchStatus
+  startLabel: string
+  canSkipBreak: boolean
+  resetDisabled: boolean
   clockTheme: ClockTheme
   clockSize: number
   showProgressBar: boolean
@@ -25,12 +28,15 @@ const timerButtonClass =
 /**
  * Compact timer rendered into the Document Picture-in-Picture window.
  * It mirrors the main screen's minimal style and is a view only: all state
- * and actions come from PomodoroProvider in the main window.
+ * and actions come from the active timer provider in the main window.
  */
 export function MiniTimerWindow({
-  timer,
-  remainingMs,
+  value,
   progress,
+  status,
+  startLabel,
+  canSkipBreak,
+  resetDisabled,
   clockTheme,
   clockSize,
   showProgressBar,
@@ -40,8 +46,7 @@ export function MiniTimerWindow({
   onReset,
   onSkipBreak,
 }: MiniTimerWindowProps) {
-  const resetDisabled = timer.status === 'idle' && remainingMs === timer.durationMs
-  const startLabel = timer.phase === 'focus' ? 'Начать блок' : 'Начать перерыв'
+  const actionLabel = status === 'running' ? 'Пауза' : status === 'paused' ? 'Продолжить' : startLabel
 
   return (
     <div className="flex h-svh w-full flex-col bg-background p-4 text-foreground">
@@ -52,7 +57,7 @@ export function MiniTimerWindow({
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4">
         <TimerDisplay
           clockTheme={clockTheme}
-          remainingMs={remainingMs}
+          value={value}
           progress={progress}
           sizeScale={clockSize / 100}
           compact
@@ -75,7 +80,7 @@ export function MiniTimerWindow({
         )}
 
         <div className="flex items-center justify-center gap-2.5">
-          {timer.status === 'running' ? (
+          {status === 'running' ? (
             <Button
               variant="secondary"
               size="icon-lg"
@@ -86,7 +91,7 @@ export function MiniTimerWindow({
             >
               <Pause className="size-5" />
             </Button>
-          ) : timer.status === 'paused' ? (
+          ) : status === 'paused' ? (
             <Button
               variant="secondary"
               size="icon-lg"
@@ -103,14 +108,14 @@ export function MiniTimerWindow({
               size="icon-lg"
               className={timerButtonClass}
               onClick={onStart}
-              aria-label={startLabel}
-              title={startLabel}
+              aria-label={actionLabel}
+              title={actionLabel}
             >
               <Play className="size-5" />
             </Button>
           )}
 
-          {timer.phase !== 'focus' && (
+          {canSkipBreak && (
             <Button
               variant="secondary"
               size="icon-lg"
