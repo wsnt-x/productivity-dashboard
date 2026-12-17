@@ -241,6 +241,44 @@ function PomodoroStateProvider({
     }))
   }, [settings])
 
+  const restartCurrentTimer = useCallback(() => {
+    primePomodoroSound()
+    const nowMs = Date.now()
+    setNow(nowMs)
+    setTimer((current) => {
+      const duration = phaseDurationMs(current.phase, settings)
+      return {
+        ...current,
+        status: 'running',
+        endsAt: nowMs + duration,
+        remainingMs: duration,
+        durationMs: duration,
+        startedAt: nowMs,
+      }
+    })
+  }, [settings])
+
+  const restartSession = useCallback(
+    (taskIds: string[]) => {
+      primePomodoroSound()
+      const nowMs = Date.now()
+      const duration = phaseDurationMs('focus', settings)
+      setNow(nowMs)
+      setTimer({
+        phase: 'focus',
+        status: 'running',
+        endsAt: nowMs + duration,
+        remainingMs: duration,
+        durationMs: duration,
+        startedAt: nowMs,
+        taskIds: Array.from(new Set(taskIds)),
+        taskIndex: 0,
+        focusStreak: 0,
+      })
+    },
+    [settings],
+  )
+
   const skip = useCallback(() => {
     if (timer.status === 'idle') {
       const phase = timer.phase === 'focus' ? 'short_break' : 'focus'
@@ -375,6 +413,8 @@ function PomodoroStateProvider({
       pause,
       resume,
       reset,
+      restartCurrentTimer,
+      restartSession,
       skip,
       selectPlan,
       selectPlanTask,
@@ -394,6 +434,8 @@ function PomodoroStateProvider({
       pause,
       resume,
       reset,
+      restartCurrentTimer,
+      restartSession,
       skip,
       selectPlan,
       selectPlanTask,

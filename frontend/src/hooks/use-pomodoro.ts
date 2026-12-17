@@ -19,6 +19,10 @@ export type PomodoroContextValue = {
   pause: () => void
   resume: () => void
   reset: () => void
+  /** Restarts the current interval from its full duration and starts it. */
+  restartCurrentTimer: () => void
+  /** Restarts the whole focus block from the first task and starts it. */
+  restartSession: (taskIds: string[]) => void
   skip: () => void
   /** Replaces the task list of the current focus block (idle only). */
   selectPlan: (taskIds: string[]) => void

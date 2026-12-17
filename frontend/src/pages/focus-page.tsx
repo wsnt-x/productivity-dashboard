@@ -7,13 +7,13 @@ import {
   Plus,
   RotateCcw,
   Settings,
-  SkipForward,
 } from 'lucide-react'
 import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 
 import { ExtensionInstallHint } from '@/components/extension/extension-install-hint'
 import { FocusPlanList } from '@/components/pomodoro/focus-plan-list'
+import { ResetTimerDialog } from '@/components/pomodoro/reset-timer-dialog'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useMiniTimer } from '@/hooks/use-mini-timer'
@@ -35,8 +35,8 @@ export function FocusPage() {
     start,
     pause,
     resume,
-    reset,
-    skip,
+    restartCurrentTimer,
+    restartSession,
     selectPlan,
     selectPlanTask,
     removeTaskFromPlan,
@@ -51,6 +51,7 @@ export function FocusPage() {
   } = useMiniTimer()
   const [isFullscreen, setFullscreen] = useState(false)
   const [newTaskTitle, setNewTaskTitle] = useState('')
+  const [isResetDialogOpen, setResetDialogOpen] = useState(false)
 
   const activeTasks = tasks.filter((task) => task.status !== 'completed')
   const planTasks = timer.taskIds
@@ -154,14 +155,6 @@ export function FocusPage() {
     start()
   }
 
-  const statusLabel =
-    timer.status === 'paused'
-      ? 'Пауза'
-      : timer.status === 'running'
-        ? timer.phase === 'focus'
-          ? 'Идёт сессия концентрации'
-          : 'Время отдохнуть'
-        : 'Готово к старту'
   const startLabel =
     timer.phase === 'focus'
       ? timer.focusStreak > 0
@@ -192,12 +185,9 @@ export function FocusPage() {
         <div className="flex flex-1 flex-col items-center justify-center gap-6 py-6">
           <h1 className="sr-only">Таймер фокуса</h1>
 
-          <div className="flex flex-col items-center gap-2">
-            <p className="text-[clamp(3.5rem,10vw,6rem)] leading-none font-bold tracking-tight tabular-nums">
-              {formatClock(remainingMs)}
-            </p>
-            <p className="text-xs text-muted-foreground">{statusLabel}</p>
-          </div>
+          <p className="text-[clamp(3.5rem,10vw,6rem)] leading-none font-bold tracking-tight tabular-nums">
+            {formatClock(remainingMs)}
+          </p>
 
           <div className="flex flex-col items-center gap-4">
             <div className="flex flex-wrap items-center justify-center gap-3">
@@ -240,9 +230,10 @@ export function FocusPage() {
                 variant="secondary"
                 size="icon-lg"
                 className={timerButtonClass}
-                onClick={reset}
+                onClick={() => setResetDialogOpen(true)}
                 disabled={isIdle && remainingMs === timer.durationMs}
                 aria-label="Сброс"
+                aria-haspopup="dialog"
                 title="Сброс"
               >
                 <RotateCcw className={timerIconClass} />
@@ -267,18 +258,6 @@ export function FocusPage() {
                 </Button>
               )}
 
-              {!isIdle && (
-                <Button
-                  variant="secondary"
-                  size="icon-lg"
-                  className={timerButtonClass}
-                  onClick={skip}
-                  aria-label={timer.phase === 'focus' ? 'К перерыву' : 'К фокусу'}
-                  title={timer.phase === 'focus' ? 'К перерыву' : 'К фокусу'}
-                >
-                  <SkipForward className={timerIconClass} />
-                </Button>
-              )}
             </div>
 
             <div className="flex flex-col items-center gap-2 text-sm text-muted-foreground">
@@ -355,6 +334,13 @@ export function FocusPage() {
           </div>
         </div>
       </main>
+
+      <ResetTimerDialog
+        open={isResetDialogOpen}
+        onOpenChange={setResetDialogOpen}
+        onRestartCurrentTimer={restartCurrentTimer}
+        onRestartSession={() => restartSession(activeTasks.map((task) => task.id))}
+      />
 
       <Link
         to="/settings"
