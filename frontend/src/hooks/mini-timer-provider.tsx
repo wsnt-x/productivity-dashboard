@@ -4,6 +4,10 @@ import { createRoot, type Root } from 'react-dom/client'
 import { MiniTimerWindow } from '@/components/pomodoro/mini-timer-window'
 import { MiniTimerContext, type MiniTimerContextValue } from '@/hooks/use-mini-timer'
 import { usePomodoro } from '@/hooks/use-pomodoro'
+import { isBackground, type Background } from '@/lib/background'
+import { isClockTheme, type ClockTheme } from '@/lib/clock-theme'
+import { PHASE_LABELS } from '@/lib/pomodoro'
+import { isTheme, type Theme } from '@/lib/theme'
 
 const PIP_WIDTH = 320
 const PIP_HEIGHT = 360
@@ -21,13 +25,35 @@ type WindowWithDocumentPip = Window & {
   documentPictureInPicture?: DocumentPictureInPictureApi
 }
 
+type PipAppearance = {
+  theme: Theme
+  background: Background
+  clock: ClockTheme
+  progressBar: boolean
+}
+
 function getDocumentPictureInPicture(): DocumentPictureInPictureApi | null {
   const api = (window as WindowWithDocumentPip).documentPictureInPicture
   return api && typeof api.requestWindow === 'function' ? api : null
 }
 
-function applyThemeToDocument(target: Document): void {
-  target.documentElement.style.colorScheme = 'dark'
+function readAppearance(): PipAppearance {
+  const root = document.documentElement
+  return {
+    theme: isTheme(root.dataset.theme) ? root.dataset.theme : 'dark',
+    background: isBackground(root.dataset.background) ? root.dataset.background : 'plain',
+    clock: isClockTheme(root.dataset.clock) ? root.dataset.clock : 'minimal',
+    progressBar: root.dataset.progressBar === 'on',
+  }
+}
+
+function applyAppearanceToDocument(target: Document, appearance: PipAppearance): void {
+  const root = target.documentElement
+  root.dataset.theme = appearance.theme
+  root.dataset.background = appearance.background
+  root.dataset.clock = appearance.clock
+  root.dataset.progressBar = appearance.progressBar ? 'on' : 'off'
+  root.style.colorScheme = appearance.theme === 'dark' ? 'dark' : 'light'
 }
 
 /**
@@ -35,7 +61,7 @@ function applyThemeToDocument(target: Document): void {
  * have to be copied into it. Inline rules are cloned as text; cross-origin
  * sheets fall back to a <link> pointing at the original URL.
  */
-function preparePipDocument(target: Document): void {
+function preparePipDocument(target: Document, appearance: PipAppearance): void {
   const head = target.head
 
   const meta = target.createElement('meta')
@@ -70,7 +96,7 @@ function preparePipDocument(target: Document): void {
   const root = target.documentElement
   root.lang = 'ru'
   root.style.height = '100%'
-  applyThemeToDocument(target)
+  applyAppearanceToDocument(target, appearance)
 
   target.body.style.margin = '0'
   target.body.style.height = '100%'
@@ -99,16 +125,47 @@ export function MiniTimerProvider({ children }: MiniTimerProviderProps) {
   const [supported] = useState(() => getDocumentPictureInPicture() !== null)
   const [isActive, setIsActive] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [appearance, setAppearance] = useState<PipAppearance>(readAppearance)
 
   const pipWindowRef = useRef<Window | null>(null)
   const rootRef = useRef<Root | null>(null)
 
+  useEffect(() => {
+    const update = () => {
+      const next = readAppearance()
+      setAppearance((current) =>
+        current.theme === next.theme &&
+        current.background === next.background &&
+        current.clock === next.clock &&
+        current.progressBar === next.progressBar
+          ? current
+          : next,
+      )
+    }
+
+    const observer = new MutationObserver(update)
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme', 'data-background', 'data-clock', 'data-progress-bar'],
+    })
+    return () => observer.disconnect()
+  }, [])
+
   // Latest provider snapshot used when the window is (re)opened, so a new
   // PiP window immediately shows the current timer instead of stale props.
-  const latestRef = useRef({ timer, remainingMs, progress, start, pause, resume, reset })
+  const latestRef = useRef({
+    timer,
+    remainingMs,
+    progress,
+    start,
+    pause,
+    resume,
+    reset,
+    appearance,
+  })
 
   useEffect(() => {
-    latestRef.current = { timer, remainingMs, progress, start, pause, resume, reset }
+    latestRef.current = { timer, remainingMs, progress, start, pause, resume, reset, appearance }
   })
 
   const renderPip = useCallback(() => {
@@ -117,11 +174,14 @@ export function MiniTimerProvider({ children }: MiniTimerProviderProps) {
     if (!root || !pipWindow || pipWindow.closed) return
 
     const latest = latestRef.current
+    pipWindow.document.title = `Dayflow — ${PHASE_LABELS[latest.timer.phase]}`
     root.render(
       <MiniTimerWindow
         timer={latest.timer}
         remainingMs={latest.remainingMs}
         progress={latest.progress}
+        clockTheme={latest.appearance.clock}
+        showProgressBar={latest.appearance.progressBar}
         onStart={latest.start}
         onPause={latest.pause}
         onResume={latest.resume}
@@ -174,9 +234,15 @@ export function MiniTimerProvider({ children }: MiniTimerProviderProps) {
   }, [handlePipPageHide])
 
   useEffect(() => {
+    const pipWindow = pipWindowRef.current
+    if (!pipWindow || pipWindow.closed) return
+    applyAppearanceToDocument(pipWindow.document, appearance)
+  }, [appearance])
+
+  useEffect(() => {
     if (!isActive) return
     renderPip()
-  }, [isActive, timer, remainingMs, progress, renderPip])
+  }, [isActive, timer, remainingMs, progress, appearance, renderPip])
 
   const open = useCallback(async () => {
     const api = getDocumentPictureInPicture()
@@ -199,7 +265,7 @@ export function MiniTimerProvider({ children }: MiniTimerProviderProps) {
 
       pipWindowRef.current = pipWindow
       pipWindow.document.title = 'Dayflow — таймер'
-      preparePipDocument(pipWindow.document)
+      preparePipDocument(pipWindow.document, latestRef.current.appearance)
 
       const container = pipWindow.document.createElement('div')
       container.id = 'dayflow-pip-root'

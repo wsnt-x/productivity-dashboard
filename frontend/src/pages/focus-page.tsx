@@ -12,8 +12,8 @@ import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react'
 
 import { ExtensionInstallHint } from '@/components/extension/extension-install-hint'
 import { FocusPlanList } from '@/components/pomodoro/focus-plan-list'
-import { PomodoroRing } from '@/components/pomodoro/pomodoro-ring'
 import { ResetTimerDialog } from '@/components/pomodoro/reset-timer-dialog'
+import { TimerDisplay } from '@/components/pomodoro/timer-display'
 import { SettingsDrawer } from '@/components/settings/settings-drawer'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -22,7 +22,7 @@ import { useClockTheme } from '@/hooks/use-clock-theme'
 import { useMiniTimer } from '@/hooks/use-mini-timer'
 import { usePomodoro } from '@/hooks/use-pomodoro'
 import { useTasks } from '@/hooks/use-tasks'
-import { currentTaskId, formatClock } from '@/lib/pomodoro'
+import { currentTaskId } from '@/lib/pomodoro'
 import { cn } from '@/lib/utils'
 
 const DevTesterMenu = import.meta.env.DEV
@@ -182,27 +182,11 @@ export function FocusPage() {
         <div className="flex flex-1 flex-col items-center justify-center gap-6 py-6">
           <h1 className="sr-only">Таймер фокуса</h1>
 
-          {clockTheme === 'ring' ? (
-            <PomodoroRing progress={progress} size={252}>
-              <p className="text-5xl font-bold tracking-tight tabular-nums sm:text-6xl">
-                {formatClock(remainingMs)}
-              </p>
-            </PomodoroRing>
-          ) : clockTheme === 'mono' ? (
-            <div className="rounded-2xl border border-border bg-card px-6 py-4 shadow-sm sm:px-8 sm:py-5">
-              <p className="font-mono text-[clamp(2.75rem,8vw,4.5rem)] leading-none font-semibold tracking-wider tabular-nums">
-                {formatClock(remainingMs)}
-              </p>
-            </div>
-          ) : clockTheme === 'thin' ? (
-            <p className="text-[clamp(3.75rem,11vw,6.75rem)] leading-none font-extralight tracking-wide tabular-nums">
-              {formatClock(remainingMs)}
-            </p>
-          ) : (
-            <p className="text-[clamp(3.5rem,10vw,6rem)] leading-none font-bold tracking-tight tabular-nums">
-              {formatClock(remainingMs)}
-            </p>
-          )}
+          <TimerDisplay
+            clockTheme={clockTheme}
+            remainingMs={remainingMs}
+            progress={progress}
+          />
 
           {showProgressBar && (
             <div
