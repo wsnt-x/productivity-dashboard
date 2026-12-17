@@ -2,8 +2,10 @@ import { Check, Image, Palette } from 'lucide-react'
 import type { CSSProperties } from 'react'
 
 import { useBackground } from '@/hooks/use-background'
+import { useClockTheme } from '@/hooks/use-clock-theme'
 import { useTheme } from '@/hooks/use-theme'
 import { BACKGROUND_OPTIONS, type Background } from '@/lib/background'
+import { CLOCK_THEME_OPTIONS, type ClockTheme } from '@/lib/clock-theme'
 import { THEME_OPTIONS, type Theme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 
@@ -61,12 +63,38 @@ function backgroundPreviewStyle(background: Background): CSSProperties {
   return { backgroundColor: 'var(--background)' }
 }
 
+function ClockPreview({ theme }: { theme: ClockTheme }) {
+  if (theme === 'ring') {
+    return (
+      <span className="relative grid size-12 place-items-center rounded-full border-[3px] border-border text-[9px] font-bold tabular-nums">
+        <span className="absolute -inset-[3px] rounded-full border-[3px] border-transparent border-t-primary" />
+        25:00
+      </span>
+    )
+  }
+
+  if (theme === 'mono') {
+    return (
+      <span className="rounded-lg border border-border bg-card px-3 py-1.5 font-mono text-base font-semibold tracking-wider tabular-nums">
+        25:00
+      </span>
+    )
+  }
+
+  if (theme === 'thin') {
+    return <span className="text-2xl font-extralight tracking-wide tabular-nums">25:00</span>
+  }
+
+  return <span className="text-2xl font-bold tracking-tight tabular-nums">25:00</span>
+}
+
 const optionCardClass =
   'flex flex-col gap-3 rounded-xl border p-3 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
 
 export function AppearanceSettings() {
   const { theme, setTheme } = useTheme()
   const { background, setBackground } = useBackground()
+  const { clockTheme, setClockTheme } = useClockTheme()
 
   return (
     <section
@@ -82,8 +110,8 @@ export function AppearanceSettings() {
           Оформление
         </h2>
         <p className="text-sm text-muted-foreground">
-          Тёмная или белая тема и фон страницы. Изменения применяются сразу и сохраняются в
-          этом браузере.
+          Тёмная или белая тема, фон и стиль часов. Изменения применяются сразу и сохраняются
+          в этом браузере.
         </p>
       </div>
 
@@ -187,6 +215,58 @@ export function AppearanceSettings() {
                   style={backgroundPreviewStyle(option.id)}
                   aria-hidden="true"
                 />
+
+                <span className="flex items-start gap-2">
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="text-sm font-medium">{option.label}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {option.description}
+                    </span>
+                  </span>
+
+                  <span
+                    className={cn(
+                      'mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border',
+                      selected
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border text-transparent',
+                    )}
+                    aria-hidden="true"
+                  >
+                    <Check className="size-3" />
+                  </span>
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      <div className="mt-5 flex flex-col gap-2">
+        <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+          Часы
+        </p>
+        <div role="group" aria-label="Тема часов" className="grid gap-3 sm:grid-cols-2">
+          {CLOCK_THEME_OPTIONS.map((option) => {
+            const selected = option.id === clockTheme
+
+            return (
+              <button
+                key={option.id}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => setClockTheme(option.id)}
+                className={cn(
+                  optionCardClass,
+                  selected ? 'border-primary bg-accent' : 'border-border hover:bg-muted',
+                )}
+              >
+                <span
+                  className="flex h-16 w-full shrink-0 items-center justify-center rounded-lg border border-border bg-background"
+                  aria-hidden="true"
+                >
+                  <ClockPreview theme={option.id} />
+                </span>
 
                 <span className="flex items-start gap-2">
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
