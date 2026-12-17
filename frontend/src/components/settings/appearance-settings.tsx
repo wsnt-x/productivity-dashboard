@@ -252,7 +252,33 @@ export function AppearanceSettings() {
         <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
           Часы
         </p>
-        <div role="group" aria-label="Тема часов" className="grid gap-3 sm:grid-cols-2">
+
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between gap-3">
+            <label htmlFor="clock-size" className="text-sm font-medium">
+              Размер часов
+            </label>
+            <span className="text-xs tabular-nums text-muted-foreground">
+              {clockSize}%
+            </span>
+          </div>
+          <input
+            id="clock-size"
+            type="range"
+            min={CLOCK_SIZE_MIN}
+            max={CLOCK_SIZE_MAX}
+            step={CLOCK_SIZE_STEP}
+            value={clockSize}
+            onChange={(event) => setClockSize(Number(event.target.value))}
+            className="range-slider"
+            style={{
+              background: `linear-gradient(to right, var(--primary) ${clockSizePercent}%, var(--border) ${clockSizePercent}%)`,
+            }}
+            aria-label="Размер часов"
+          />
+        </div>
+
+        <div role="group" aria-label="Тема часов" className="mt-1 grid gap-3 sm:grid-cols-2">
           {CLOCK_THEME_OPTIONS.map((option) => {
             const selected = option.id === clockTheme
 
@@ -299,50 +325,23 @@ export function AppearanceSettings() {
           })}
         </div>
 
-        <div className="mt-2 flex flex-col gap-3">
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center justify-between gap-3">
-              <label htmlFor="clock-size" className="text-sm font-medium">
-                Размер часов
-              </label>
-              <span className="text-xs tabular-nums text-muted-foreground">
-                {clockSize}%
-              </span>
-            </div>
-            <input
-              id="clock-size"
-              type="range"
-              min={CLOCK_SIZE_MIN}
-              max={CLOCK_SIZE_MAX}
-              step={CLOCK_SIZE_STEP}
-              value={clockSize}
-              onChange={(event) => setClockSize(Number(event.target.value))}
-              className="range-slider"
-              style={{
-                background: `linear-gradient(to right, var(--primary) ${clockSizePercent}%, var(--border) ${clockSizePercent}%)`,
-              }}
-              aria-label="Размер часов"
-            />
-          </div>
-
-          <label
-            htmlFor="show-progress-bar"
-            className="flex items-start gap-2 text-sm"
-          >
-            <Checkbox
-              id="show-progress-bar"
-              className="mt-0.5"
-              checked={showProgressBar}
-              onCheckedChange={(checked) => setShowProgressBar(checked)}
-            />
-            <span>
-              Показывать прогресс-бар
-              <span className="block text-xs text-muted-foreground">
-                Полоса прогресса текущего интервала под часами.
-              </span>
+        <label
+          htmlFor="show-progress-bar"
+          className="mt-2 flex items-start gap-2 text-sm"
+        >
+          <Checkbox
+            id="show-progress-bar"
+            className="mt-0.5"
+            checked={showProgressBar}
+            onCheckedChange={(checked) => setShowProgressBar(checked)}
+          />
+          <span>
+            Показывать прогресс-бар
+            <span className="block text-xs text-muted-foreground">
+              Полоса прогресса текущего интервала под часами.
             </span>
-          </label>
-        </div>
+          </span>
+        </label>
       </div>
 
       <p className="mt-4 flex items-center gap-1.5 text-xs text-muted-foreground">
