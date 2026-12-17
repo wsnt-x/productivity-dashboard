@@ -17,6 +17,7 @@ import { ResetTimerDialog } from '@/components/pomodoro/reset-timer-dialog'
 import { SettingsDrawer } from '@/components/settings/settings-drawer'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { useClockProgress } from '@/hooks/use-clock-progress'
 import { useClockTheme } from '@/hooks/use-clock-theme'
 import { useMiniTimer } from '@/hooks/use-mini-timer'
 import { usePomodoro } from '@/hooks/use-pomodoro'
@@ -47,6 +48,7 @@ export function FocusPage() {
   } = usePomodoro()
   const { tasks, toggleTask, createTask, deleteTask } = useTasks()
   const { clockTheme } = useClockTheme()
+  const { showProgressBar } = useClockProgress()
   const {
     supported: pipSupported,
     isActive: pipActive,
@@ -200,6 +202,22 @@ export function FocusPage() {
             <p className="text-[clamp(3.5rem,10vw,6rem)] leading-none font-bold tracking-tight tabular-nums">
               {formatClock(remainingMs)}
             </p>
+          )}
+
+          {showProgressBar && (
+            <div
+              role="progressbar"
+              aria-label="Прогресс интервала"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(progress * 100)}
+              className="h-1 w-full max-w-xs overflow-hidden rounded-full bg-border"
+            >
+              <div
+                className="h-full rounded-full bg-primary transition-[width] duration-500 ease-linear"
+                style={{ width: `${Math.min(100, Math.max(0, progress * 100))}%` }}
+              />
+            </div>
           )}
 
           <div className="flex flex-col items-center gap-4">

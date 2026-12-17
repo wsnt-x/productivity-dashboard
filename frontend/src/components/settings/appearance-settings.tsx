@@ -1,7 +1,9 @@
 import { Check, Image, Palette } from 'lucide-react'
 import type { CSSProperties } from 'react'
 
+import { Checkbox } from '@/components/ui/checkbox'
 import { useBackground } from '@/hooks/use-background'
+import { useClockProgress } from '@/hooks/use-clock-progress'
 import { useClockTheme } from '@/hooks/use-clock-theme'
 import { useTheme } from '@/hooks/use-theme'
 import { BACKGROUND_OPTIONS, type Background } from '@/lib/background'
@@ -95,6 +97,7 @@ export function AppearanceSettings() {
   const { theme, setTheme } = useTheme()
   const { background, setBackground } = useBackground()
   const { clockTheme, setClockTheme } = useClockTheme()
+  const { showProgressBar, setShowProgressBar } = useClockProgress()
 
   return (
     <section
@@ -292,6 +295,21 @@ export function AppearanceSettings() {
             )
           })}
         </div>
+
+        <label htmlFor="show-progress-bar" className="mt-2 flex items-start gap-2 text-sm">
+          <Checkbox
+            id="show-progress-bar"
+            className="mt-0.5"
+            checked={showProgressBar}
+            onCheckedChange={(checked) => setShowProgressBar(checked)}
+          />
+          <span>
+            Показывать прогресс-бар
+            <span className="block text-xs text-muted-foreground">
+              Полоса прогресса текущего интервала под часами.
+            </span>
+          </span>
+        </label>
       </div>
 
       <p className="mt-4 flex items-center gap-1.5 text-xs text-muted-foreground">
