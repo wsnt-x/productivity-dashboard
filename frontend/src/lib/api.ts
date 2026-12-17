@@ -175,13 +175,6 @@ export async function savePomodoroSession(session: PomodoroSession): Promise<Pom
   )
 }
 
-export type StatisticsReset = { deletedSessions: number }
-
-export function resetStatistics(): Promise<StatisticsReset> {
-  return request<StatisticsReset>('/statistics/reset', { method: 'POST' })
-}
-
-
 /* Distraction blocker */
 
 export function fetchBlockedSites(): Promise<BlockedSite[]> {

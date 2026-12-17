@@ -1,3 +1,3 @@
-from app.routers import blocker, pomodoro, statistics, tasks
+from app.routers import blocker, pomodoro, tasks
 
-__all__ = ["blocker", "pomodoro", "statistics", "tasks"]
+__all__ = ["blocker", "pomodoro", "tasks"]

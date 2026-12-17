@@ -29,8 +29,8 @@ export function Header({ onOpenMenu }: HeaderProps) {
           <Menu />
         </Button>
         <Link
-          to="/dashboard"
-          aria-label="Dayflow — на дашборд"
+          to="/"
+          aria-label="Dayflow — на главный экран"
           className="rounded-lg focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none lg:hidden"
         >
           <AppLogo className="size-6" />

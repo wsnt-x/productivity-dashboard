@@ -5,7 +5,6 @@ import {
   FlaskConical,
   ListPlus,
   Play,
-  Upload,
   Volume2,
 } from 'lucide-react'
 import { useState } from 'react'
@@ -43,15 +42,6 @@ export function DevTesterMenu() {
     navigate('/')
   }
 
-  function testImporter() {
-    navigate('/tasks#task-importer')
-    window.setTimeout(() => {
-      document
-        .getElementById('task-importer')
-        ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    }, 250)
-  }
-
   function testCreateTask() {
     createTask({
       title: `Dev test ${new Date().toLocaleTimeString('ru-RU')}`,
@@ -61,7 +51,7 @@ export function DevTesterMenu() {
       category: 'Dev test',
       dueDate: null,
     })
-    navigate('/tasks')
+    navigate('/')
   }
 
   function testTaskDuringSession() {
@@ -88,15 +78,6 @@ export function DevTesterMenu() {
           >
             <Coffee />
             Тест: Переход на Break
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="justify-start"
-            onClick={testImporter}
-          >
-            <Upload />
-            Тест: Импорт ЕГЭ
           </Button>
           <Button
             variant="ghost"

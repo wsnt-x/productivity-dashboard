@@ -1,7 +1,6 @@
 import { createContext, useContext } from 'react'
 
 import type {
-  PomodoroSession,
   PomodoroSettings,
   PomodoroTimerState,
 } from '@/lib/pomodoro'
@@ -15,10 +14,7 @@ export type PomodoroContextValue = {
   timer: PomodoroTimerState
   remainingMs: number
   progress: number
-  sessions: PomodoroSession[]
   todayFocus: { count: number; totalSeconds: number }
-  /** Clears the in-memory session history after the statistics reset. */
-  clearSessions: () => void
   start: () => void
   pause: () => void
   resume: () => void

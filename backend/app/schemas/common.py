@@ -35,3 +35,7 @@ class ApiModel(BaseModel):
         str_strip_whitespace=True,
         use_enum_values=True,
     )
+
+
+class HealthOut(ApiModel):
+    status: str

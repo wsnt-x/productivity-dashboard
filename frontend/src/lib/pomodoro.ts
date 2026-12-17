@@ -74,15 +74,6 @@ export function formatClock(ms: number): string {
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
 }
 
-/** Russian plural for the number of focus sessions in a block. */
-export function sessionsWord(count: number): string {
-  const mod10 = count % 10
-  const mod100 = count % 100
-  if (mod10 === 1 && mod100 !== 11) return 'сессия'
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'сессии'
-  return 'сессий'
-}
-
 export function nextPhaseAfter(phase: PomodoroPhase, focusStreak: number, settings: PomodoroSettings): PomodoroPhase {
   if (phase !== 'focus') return 'focus'
   return focusStreak % settings.sessionsBeforeLongBreak === 0 ? 'long_break' : 'short_break'

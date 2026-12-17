@@ -10,8 +10,8 @@ export function NotFoundPage() {
       title="Страница не найдена"
       description="Похоже, такой раздел не существует или был перемещён."
     >
-      <Link to="/dashboard" className={cn(buttonVariants({ variant: 'outline' }), 'w-fit')}>
-        Вернуться на Dashboard
+      <Link to="/" className={cn(buttonVariants({ variant: 'outline' }), 'w-fit')}>
+        Вернуться на главный экран
       </Link>
     </PageShell>
   )

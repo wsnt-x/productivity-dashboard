@@ -1,14 +1,14 @@
 import {
-  LayoutDashboard,
   Maximize2,
   Minimize2,
   Pause,
   PictureInPicture2,
   Play,
+  Plus,
   RotateCcw,
   SkipForward,
 } from 'lucide-react'
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 
 import { ExtensionInstallHint } from '@/components/extension/extension-install-hint'
@@ -16,6 +16,7 @@ import { AppLogo } from '@/components/common/app-logo'
 import { FocusPlanList } from '@/components/pomodoro/focus-plan-list'
 import { PomodoroRing } from '@/components/pomodoro/pomodoro-ring'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { useMiniTimer } from '@/hooks/use-mini-timer'
 import { usePomodoro } from '@/hooks/use-pomodoro'
 import { useTasks } from '@/hooks/use-tasks'
@@ -42,7 +43,7 @@ export function FocusPage() {
     selectPlanTask,
     startFocus,
   } = usePomodoro()
-  const { tasks, toggleTask } = useTasks()
+  const { tasks, toggleTask, createTask } = useTasks()
   const {
     supported: pipSupported,
     isActive: pipActive,
@@ -50,6 +51,7 @@ export function FocusPage() {
     open: openMiniTimer,
   } = useMiniTimer()
   const [isFullscreen, setFullscreen] = useState(false)
+  const [newTaskTitle, setNewTaskTitle] = useState('')
 
   const activeTasks = tasks.filter((task) => task.status !== 'completed')
   const planTasks = timer.taskIds
@@ -93,6 +95,22 @@ export function FocusPage() {
     } catch {
       // Fullscreen can be blocked by the browser — the timer keeps working without it.
     }
+  }
+
+  function handleAddTask(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const title = newTaskTitle.trim()
+    if (title === '') return
+
+    createTask({
+      title,
+      description: '',
+      status: 'todo',
+      priority: 'medium',
+      category: null,
+      dueDate: null,
+    })
+    setNewTaskTitle('')
   }
 
   function handleToggleTask(taskId: string) {
@@ -145,7 +163,7 @@ export function FocusPage() {
     <div className="flex min-h-svh flex-col bg-background">
       <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border bg-background/85 px-4 py-4 backdrop-blur sm:px-6 lg:px-8">
         <Link
-          to="/dashboard"
+          to="/"
           className="flex items-center gap-2 rounded-lg text-sm font-semibold tracking-tight focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
         >
           <AppLogo className="size-6" />
@@ -160,13 +178,6 @@ export function FocusPage() {
           >
             {isFullscreen ? <Minimize2 /> : <Maximize2 />}
           </Button>
-          <Link
-            to="/dashboard"
-            className="inline-flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-          >
-            <LayoutDashboard className="size-4" aria-hidden="true" />
-            Дашборд
-          </Link>
         </div>
       </header>
 
@@ -274,6 +285,25 @@ export function FocusPage() {
 
         <div className="flex w-full flex-col items-center gap-5 border-t border-border pt-5">
           <div className="w-full max-w-xl">
+            <form onSubmit={handleAddTask} className="mb-3 flex gap-2">
+              <Input
+                value={newTaskTitle}
+                onChange={(event) => setNewTaskTitle(event.target.value)}
+                aria-label="Название новой задачи"
+                placeholder="Новая задача"
+                maxLength={200}
+                className="h-9 bg-card"
+              />
+              <Button
+                type="submit"
+                className="h-9 shrink-0"
+                disabled={newTaskTitle.trim() === ''}
+              >
+                <Plus />
+                Добавить
+              </Button>
+            </form>
+
             {visibleTasks.length > 0 ? (
               <FocusPlanList
                 variant="cards"
@@ -285,10 +315,7 @@ export function FocusPage() {
               />
             ) : (
               <p className="rounded-lg border border-dashed border-border px-3 py-4 text-center text-sm text-muted-foreground">
-                Активных задач нет.{' '}
-                <Link to="/tasks" className="font-medium text-primary hover:underline">
-                  Создать задачу
-                </Link>
+                Активных задач нет. Добавьте задачу выше.
               </p>
             )}
           </div>
@@ -298,12 +325,6 @@ export function FocusPage() {
               aria-label="Быстрые ссылки"
               className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1"
             >
-              <Link to="/tasks" className="hover:text-foreground">
-                Задачи
-              </Link>
-              <Link to="/statistics" className="hover:text-foreground">
-                Статистика
-              </Link>
               <Link to="/settings" className="hover:text-foreground">
                 Настройки Pomodoro
               </Link>

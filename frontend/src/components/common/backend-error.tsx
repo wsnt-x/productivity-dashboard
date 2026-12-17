@@ -13,14 +13,11 @@ export function BackendError({ onRetry }: BackendErrorProps) {
         <ServerCrash className="size-5" aria-hidden="true" />
       </div>
       <div className="flex flex-col gap-1.5">
-        <h1 className="text-lg font-semibold">Backend недоступен</h1>
+        <h1 className="text-lg font-semibold">Сервис недоступен</h1>
         <p className="max-w-md text-sm text-muted-foreground">
-          Не удалось загрузить данные Dayflow. Запустите API и повторите попытку.
+          Не удалось загрузить данные Dayflow. Проверьте соединение и попробуйте ещё раз.
         </p>
       </div>
-      <code className="rounded-lg bg-secondary px-3 py-2 text-xs">
-        cd backend && .venv/bin/uvicorn app.main:app --reload
-      </code>
       <Button onClick={onRetry}>Повторить</Button>
     </div>
   )

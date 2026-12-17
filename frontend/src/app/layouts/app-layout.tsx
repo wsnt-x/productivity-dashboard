@@ -35,7 +35,7 @@ export function AppLayout() {
             role="alert"
             className="border-b border-destructive/20 bg-destructive/10 px-4 py-2 text-center text-xs font-medium text-destructive-strong"
           >
-            Backend недоступен: изменения не сохранятся. Проверьте, что API запущен на порту 8000.
+            Сервис недоступен: изменения не сохранятся. Попробуйте обновить страницу позже.
           </div>
         )}
 

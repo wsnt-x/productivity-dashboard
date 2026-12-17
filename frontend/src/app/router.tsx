@@ -10,26 +10,26 @@ export const router = createBrowserRouter([
     lazy: async () => ({ Component: (await import('@/pages/focus-page')).FocusPage }),
   },
   {
-    // Legacy link from the dashboard card and bookmarks.
+    // Legacy links from bookmarks and older navigation.
     path: '/focus',
+    element: <Navigate to="/" replace />,
+  },
+  {
+    path: '/dashboard',
+    element: <Navigate to="/" replace />,
+  },
+  {
+    path: '/tasks',
+    element: <Navigate to="/" replace />,
+  },
+  {
+    path: '/statistics',
     element: <Navigate to="/" replace />,
   },
   {
     element: <AppLayout />,
     HydrateFallback: PageLoading,
     children: [
-      {
-        path: 'dashboard',
-        lazy: async () => ({ Component: (await import('@/pages/dashboard-page')).DashboardPage }),
-      },
-      {
-        path: 'tasks',
-        lazy: async () => ({ Component: (await import('@/pages/tasks-page')).TasksPage }),
-      },
-      {
-        path: 'statistics',
-        lazy: async () => ({ Component: (await import('@/pages/statistics-page')).StatisticsPage }),
-      },
       {
         path: 'settings',
         lazy: async () => ({ Component: (await import('@/pages/settings-page')).SettingsPage }),

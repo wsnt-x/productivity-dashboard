@@ -122,11 +122,6 @@ function PomodoroStateProvider({
     [queryClient],
   )
 
-  const clearSessions = useCallback(() => {
-    setSessions([])
-    queryClient.setQueryData<PomodoroSession[]>(POMODORO_SESSIONS_QUERY_KEY, [])
-  }, [queryClient])
-
   useEffect(() => {
     saveTimer(timer)
   }, [timer])
@@ -357,9 +352,7 @@ function PomodoroStateProvider({
       timer,
       remainingMs,
       progress,
-      sessions,
       todayFocus,
-      clearSessions,
       start,
       pause,
       resume,
@@ -377,9 +370,7 @@ function PomodoroStateProvider({
       timer,
       remainingMs,
       progress,
-      sessions,
       todayFocus,
-      clearSessions,
       start,
       pause,
       resume,
