@@ -448,22 +448,22 @@ export function FocusPage() {
           variant="outline"
           size="icon-lg"
           className="size-10 rounded-full bg-card shadow-lg"
-          onClick={toggleFullscreen}
-          aria-label={isFullscreen ? 'Выйти из полноэкранного режима' : 'Полноэкранный режим'}
-          title={isFullscreen ? 'Выйти из полноэкранного режима' : 'Полноэкранный режим'}
+          onClick={() => setSettingsOpen(true)}
+          aria-label="Настройки Pomodoro"
+          title="Настройки Pomodoro"
         >
-          {isFullscreen ? <Minimize2 className="size-5" /> : <Maximize2 className="size-5" />}
+          <Settings className="size-5" />
         </Button>
 
         <Button
           variant="outline"
           size="icon-lg"
           className="size-10 rounded-full bg-card shadow-lg"
-          onClick={() => setSettingsOpen(true)}
-          aria-label="Настройки Pomodoro"
-          title="Настройки Pomodoro"
+          onClick={toggleFullscreen}
+          aria-label={isFullscreen ? 'Выйти из полноэкранного режима' : 'Полноэкранный режим'}
+          title={isFullscreen ? 'Выйти из полноэкранного режима' : 'Полноэкранный режим'}
         >
-          <Settings className="size-5" />
+          {isFullscreen ? <Minimize2 className="size-5" /> : <Maximize2 className="size-5" />}
         </Button>
       </div>
 
