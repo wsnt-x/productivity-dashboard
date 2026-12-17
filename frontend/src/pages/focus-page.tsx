@@ -6,16 +6,16 @@ import {
   Play,
   Plus,
   RotateCcw,
+  Settings,
   SkipForward,
 } from 'lucide-react'
 import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 
 import { ExtensionInstallHint } from '@/components/extension/extension-install-hint'
-import { AppLogo } from '@/components/common/app-logo'
 import { FocusPlanList } from '@/components/pomodoro/focus-plan-list'
 import { PomodoroRing } from '@/components/pomodoro/pomodoro-ring'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useMiniTimer } from '@/hooks/use-mini-timer'
 import { usePomodoro } from '@/hooks/use-pomodoro'
@@ -162,13 +162,7 @@ export function FocusPage() {
   return (
     <div className="flex min-h-svh flex-col bg-background">
       <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border bg-background/85 px-4 py-4 backdrop-blur sm:px-6 lg:px-8">
-        <Link
-          to="/"
-          className="flex items-center gap-2 rounded-lg text-sm font-semibold tracking-tight focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-        >
-          <AppLogo className="size-6" />
-          Dayflow
-        </Link>
+        <span className="text-sm font-semibold tracking-tight">Dayflow</span>
         <div className="flex items-center gap-1">
           <Button
             variant="ghost"
@@ -304,7 +298,7 @@ export function FocusPage() {
               </Button>
             </form>
 
-            {visibleTasks.length > 0 ? (
+            {visibleTasks.length > 0 && (
               <FocusPlanList
                 variant="cards"
                 className="max-h-64"
@@ -313,28 +307,26 @@ export function FocusPage() {
                 onSelectTask={selectPlanTask}
                 onToggleTask={handleToggleTask}
               />
-            ) : (
-              <p className="rounded-lg border border-dashed border-border px-3 py-4 text-center text-sm text-muted-foreground">
-                Активных задач нет. Добавьте задачу выше.
-              </p>
             )}
           </div>
 
-          <div className="flex flex-col items-center gap-2 text-xs text-muted-foreground">
-            <nav
-              aria-label="Быстрые ссылки"
-              className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1"
-            >
-              <Link to="/settings" className="hover:text-foreground">
-                Настройки Pomodoro
-              </Link>
-            </nav>
-            <div className="w-full max-w-sm">
-              <ExtensionInstallHint compact />
-            </div>
+          <div className="w-full max-w-sm">
+            <ExtensionInstallHint compact />
           </div>
         </div>
       </main>
+
+      <Link
+        to="/settings"
+        aria-label="Настройки Pomodoro"
+        title="Настройки Pomodoro"
+        className={cn(
+          buttonVariants({ variant: 'outline', size: 'icon-lg' }),
+          'fixed right-4 bottom-4 z-40 size-10 rounded-full bg-card shadow-lg sm:right-6 sm:bottom-6',
+        )}
+      >
+        <Settings className="size-5" />
+      </Link>
 
       {DevTesterMenu && (
         <Suspense fallback={null}>
