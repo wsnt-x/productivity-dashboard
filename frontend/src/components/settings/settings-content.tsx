@@ -31,9 +31,16 @@ function parseNumber(value: string, min: number, max: number): number | null {
   return parsed
 }
 
+function isWakeLockSupported(): boolean {
+  if (typeof navigator === 'undefined') return false
+  const wakeLock = (navigator as Navigator & { wakeLock?: { request?: unknown } }).wakeLock
+  return typeof wakeLock?.request === 'function'
+}
+
 export function SettingsContent() {
   const { settings, updateSettings, preferences, updatePreferences, timer } =
     usePomodoro()
+  const [wakeLockSupported] = useState(isWakeLockSupported)
   const [form, setForm] = useState<SettingsForm>(() => toForm(settings))
   const [error, setError] = useState<string | null>(null)
   const [isSaved, setSaved] = useState(false)
@@ -224,6 +231,26 @@ export function SettingsContent() {
               Звуковой сигнал по окончании интервала
               <span className="block text-xs text-muted-foreground">
                 Короткий встроенный сигнал браузера, без внешних аудиофайлов.
+              </span>
+            </span>
+          </label>
+
+          <label htmlFor="keep-screen-awake" className="flex items-start gap-2 text-sm">
+            <Checkbox
+              id="keep-screen-awake"
+              className="mt-0.5"
+              checked={preferences.keepScreenAwake}
+              disabled={!wakeLockSupported}
+              onCheckedChange={(checked) =>
+                updatePreferences({ keepScreenAwake: checked })
+              }
+            />
+            <span>
+              Предотвращать выключение экрана
+              <span className="block text-xs text-muted-foreground">
+                Пока таймер запущен, экран не будет гаснуть.
+                {!wakeLockSupported &&
+                  ' Этот браузер не поддерживает функцию удержания экрана.'}
               </span>
             </span>
           </label>

@@ -7,11 +7,14 @@ export type PomodoroPreferences = {
   autoStartNextPhase: boolean
   /** Plays a short chime when a focus or break interval ends. */
   soundEnabled: boolean
+  /** Prevents the screen from turning off while the timer is running. */
+  keepScreenAwake: boolean
 }
 
 export const DEFAULT_POMODORO_PREFERENCES: PomodoroPreferences = {
   autoStartNextPhase: true,
   soundEnabled: true,
+  keepScreenAwake: false,
 }
 
 export function loadPomodoroPreferences(): PomodoroPreferences {
@@ -30,6 +33,10 @@ export function loadPomodoroPreferences(): PomodoroPreferences {
       typeof candidate.soundEnabled === 'boolean'
         ? candidate.soundEnabled
         : DEFAULT_POMODORO_PREFERENCES.soundEnabled,
+    keepScreenAwake:
+      typeof candidate.keepScreenAwake === 'boolean'
+        ? candidate.keepScreenAwake
+        : DEFAULT_POMODORO_PREFERENCES.keepScreenAwake,
   }
 }
 

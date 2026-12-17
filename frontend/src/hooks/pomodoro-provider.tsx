@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { BackendError } from '@/components/common/backend-error'
 import { PageLoading } from '@/components/common/page-loading'
 import { PomodoroContext, type PomodoroContextValue } from '@/hooks/use-pomodoro'
+import { useWakeLock } from '@/hooks/use-wake-lock'
 import {
   fetchPomodoroSessions,
   fetchPomodoroSettings,
@@ -114,6 +115,8 @@ function PomodoroStateProvider({
   )
   const [now, setNow] = useState(() => Date.now())
   const recoveredSaved = useRef(false)
+
+  useWakeLock(preferences.keepScreenAwake && timer.status === 'running')
 
   const persistSession = useCallback(
     async (session: PomodoroSession) => {
