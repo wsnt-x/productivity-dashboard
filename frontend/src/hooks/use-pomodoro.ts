@@ -23,7 +23,10 @@ export type PomodoroContextValue = {
   restartCurrentTimer: () => void
   /** Restarts the whole focus block from the first task without starting it. */
   restartSession: (taskIds: string[]) => void
+  /** Skips to the next phase without auto-starting (used by dev tests). */
   skip: () => void
+  /** Ends the current break and moves back to focus (auto-start follows preferences). */
+  skipBreak: () => void
   /** Replaces the task list of the current focus block (idle only). */
   selectPlan: (taskIds: string[]) => void
   /** Makes another task from the block the current one. */

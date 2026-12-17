@@ -1,4 +1,4 @@
-import { Pause, Play, RotateCcw } from 'lucide-react'
+import { Pause, Play, RotateCcw, SkipForward } from 'lucide-react'
 
 import { TimerDisplay } from '@/components/pomodoro/timer-display'
 import { Button } from '@/components/ui/button'
@@ -15,6 +15,7 @@ type MiniTimerWindowProps = {
   onPause: () => void
   onResume: () => void
   onReset: () => void
+  onSkipBreak: () => void
 }
 
 const timerButtonClass =
@@ -35,6 +36,7 @@ export function MiniTimerWindow({
   onPause,
   onResume,
   onReset,
+  onSkipBreak,
 }: MiniTimerWindowProps) {
   const resetDisabled = timer.status === 'idle' && remainingMs === timer.durationMs
   const startLabel = timer.phase === 'focus' ? 'Начать блок' : 'Начать перерыв'
@@ -102,6 +104,19 @@ export function MiniTimerWindow({
               title={startLabel}
             >
               <Play className="size-5" />
+            </Button>
+          )}
+
+          {timer.phase !== 'focus' && (
+            <Button
+              variant="secondary"
+              size="icon-lg"
+              className={timerButtonClass}
+              onClick={onSkipBreak}
+              aria-label="Пропустить перерыв"
+              title="Пропустить перерыв"
+            >
+              <SkipForward className="size-5" />
             </Button>
           )}
 

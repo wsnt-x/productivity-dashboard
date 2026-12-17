@@ -8,6 +8,7 @@ import {
   Plus,
   RotateCcw,
   Settings,
+  SkipForward,
   X,
 } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react'
@@ -43,6 +44,7 @@ export function FocusPage() {
     resume,
     restartCurrentTimer,
     restartSession,
+    skipBreak,
     selectPlan,
     selectPlanTask,
     removeTaskFromPlan,
@@ -271,6 +273,19 @@ export function FocusPage() {
                   title={startLabel}
                 >
                   <Play className={timerIconClass} />
+                </Button>
+              )}
+
+              {timer.phase !== 'focus' && (
+                <Button
+                  variant="secondary"
+                  size="icon-lg"
+                  className={timerButtonClass}
+                  onClick={skipBreak}
+                  aria-label="Пропустить перерыв"
+                  title="Пропустить перерыв"
+                >
+                  <SkipForward className={timerIconClass} />
                 </Button>
               )}
 

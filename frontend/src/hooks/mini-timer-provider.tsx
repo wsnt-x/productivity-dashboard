@@ -121,7 +121,8 @@ type MiniTimerProviderProps = {
 }
 
 export function MiniTimerProvider({ children }: MiniTimerProviderProps) {
-  const { timer, remainingMs, progress, start, pause, resume, reset } = usePomodoro()
+  const { timer, remainingMs, progress, start, pause, resume, reset, skipBreak } =
+    usePomodoro()
   const [supported] = useState(() => getDocumentPictureInPicture() !== null)
   const [isActive, setIsActive] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -161,11 +162,22 @@ export function MiniTimerProvider({ children }: MiniTimerProviderProps) {
     pause,
     resume,
     reset,
+    skipBreak,
     appearance,
   })
 
   useEffect(() => {
-    latestRef.current = { timer, remainingMs, progress, start, pause, resume, reset, appearance }
+    latestRef.current = {
+      timer,
+      remainingMs,
+      progress,
+      start,
+      pause,
+      resume,
+      reset,
+      skipBreak,
+      appearance,
+    }
   })
 
   const renderPip = useCallback(() => {
@@ -186,6 +198,7 @@ export function MiniTimerProvider({ children }: MiniTimerProviderProps) {
         onPause={latest.pause}
         onResume={latest.resume}
         onReset={latest.reset}
+        onSkipBreak={latest.skipBreak}
       />,
     )
   }, [])

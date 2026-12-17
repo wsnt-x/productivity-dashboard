@@ -316,6 +316,60 @@ function PomodoroStateProvider({
     void persistSession(result.session)
   }, [timer, settings, persistSession])
 
+  const skipBreak = useCallback(() => {
+    if (timer.phase === 'focus') return
+
+    const nowMs = Date.now()
+    const duration = phaseDurationMs('focus', settings)
+    const autoStart = preferences.autoStartNextPhase
+
+    if (timer.status === 'idle') {
+      const blockFinished = timer.phase === 'long_break'
+      if (autoStart) {
+        primePomodoroSound()
+        setNow(nowMs)
+      }
+
+      setTimer({
+        ...timer,
+        phase: 'focus',
+        status: autoStart ? 'running' : 'idle',
+        endsAt: autoStart ? nowMs + duration : null,
+        remainingMs: duration,
+        durationMs: duration,
+        startedAt: autoStart ? nowMs : null,
+        taskIds: blockFinished ? [] : timer.taskIds,
+        taskIndex: blockFinished ? 0 : timer.taskIndex,
+        focusStreak: blockFinished ? 0 : timer.focusStreak,
+      })
+      return
+    }
+
+    const result = skipPhase(timer, settings, nowMs)
+    let nextTimer = result.timer
+
+    if (autoStart) {
+      primePomodoroSound()
+      setNow(nowMs)
+      nextTimer = {
+        ...nextTimer,
+        status: 'running',
+        endsAt: nowMs + duration,
+        remainingMs: duration,
+        durationMs: duration,
+        startedAt: nowMs,
+      }
+    }
+
+    setTimer(nextTimer)
+    setSessions((current) =>
+      current.some((session) => session.id === result.session.id)
+        ? current
+        : [...current, result.session],
+    )
+    void persistSession(result.session)
+  }, [timer, settings, preferences.autoStartNextPhase, persistSession])
+
   const selectPlan = useCallback((taskIds: string[]) => {
     setTimer((current) => {
       if (current.status !== 'idle') return current
@@ -426,6 +480,7 @@ function PomodoroStateProvider({
       restartCurrentTimer,
       restartSession,
       skip,
+      skipBreak,
       selectPlan,
       selectPlanTask,
       removeTaskFromPlan,
@@ -447,6 +502,7 @@ function PomodoroStateProvider({
       restartCurrentTimer,
       restartSession,
       skip,
+      skipBreak,
       selectPlan,
       selectPlanTask,
       removeTaskFromPlan,
