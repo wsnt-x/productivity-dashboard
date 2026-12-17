@@ -13,7 +13,7 @@ export const BACKGROUND_OPTIONS: BackgroundOption[] = [
   {
     id: 'plain',
     label: 'Минимализм',
-    description: 'Однотонный тёмный фон по умолчанию',
+    description: 'Однотонный фон по умолчанию',
   },
   {
     id: 'glow',

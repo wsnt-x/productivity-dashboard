@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 
 import { PageShell } from '@/components/common/page-shell'
-import { BackgroundSettings } from '@/components/settings/background-settings'
+import { AppearanceSettings } from '@/components/settings/appearance-settings'
 import { BlockerSettings } from '@/components/settings/blocker-settings'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -96,7 +96,7 @@ export function SettingsPage() {
       title="Settings"
       description="Оформление, настройки Pomodoro и блокировки отвлекающих сайтов."
     >
-      <BackgroundSettings />
+      <AppearanceSettings />
 
       <section
         aria-labelledby="pomodoro-settings-heading"
