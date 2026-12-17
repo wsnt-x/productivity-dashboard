@@ -1,5 +1,3 @@
-import type { Theme } from '@/lib/theme'
-
 const WEB_SOURCE = 'dayflow-web'
 const EXTENSION_SOURCE = 'dayflow-extension'
 
@@ -65,14 +63,18 @@ export async function startFocusBlocking(input: {
   endTime: number
   sites: string[]
   siteUrl: string
-  theme: Theme
 }): Promise<boolean> {
-  const response = await sendRequest('START_FOCUS', input, 'ACK', 1500)
+  const response = await sendRequest(
+    'START_FOCUS',
+    { ...input, theme: 'dayflow' },
+    'ACK',
+    1500,
+  )
   return response?.ok === true
 }
 
-export async function setExtensionTheme(theme: Theme): Promise<boolean> {
-  const response = await sendRequest('SET_THEME', { theme }, 'ACK', 1500)
+export async function setExtensionTheme(): Promise<boolean> {
+  const response = await sendRequest('SET_THEME', { theme: 'dayflow' }, 'ACK', 1500)
   return response?.ok === true
 }
 

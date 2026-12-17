@@ -1,18 +1,18 @@
 :root,
 :root[data-theme='dayflow'] {
-  color-scheme: light;
-  --background: #f8f9fb;
-  --surface: #ffffff;
-  --text: #20232a;
-  --muted: #6b7280;
-  --accent: #5146e5;
-  --accent-hover: #443bc7;
-  --border: #e7e9ef;
-  --button-text: #ffffff;
-  --badge-bg: #efeefc;
-  --badge-text: #3b32c9;
-  --secondary-hover: #f1f3f7;
-  --shadow: 0 18px 50px rgba(32, 35, 42, 0.08);
+  color-scheme: dark;
+  --background: #09090b;
+  --surface: #141416;
+  --text: #f4f4f5;
+  --muted: #a1a1aa;
+  --accent: #c4b5fd;
+  --accent-hover: #d8ccff;
+  --border: #26262a;
+  --button-text: #18181b;
+  --badge-bg: #26262a;
+  --badge-text: #c4b5fd;
+  --secondary-hover: #1c1c1f;
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.6);
 }
 
 :root[data-theme='nord'] {

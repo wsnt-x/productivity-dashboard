@@ -12,7 +12,7 @@
   function applyTheme(value) {
     const theme = normalizeTheme(value)
     document.documentElement.dataset.theme = theme
-    document.documentElement.style.colorScheme = theme === 'dayflow' ? 'light' : 'dark'
+    document.documentElement.style.colorScheme = 'dark'
   }
 
   const params = new URLSearchParams(window.location.search)

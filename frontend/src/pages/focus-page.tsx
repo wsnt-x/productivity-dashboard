@@ -166,7 +166,7 @@ export function FocusPage() {
         : 'Готово к старту'
 
   return (
-    <div className="flex min-h-svh flex-col bg-background">
+    <div className="flex min-h-svh flex-col">
       <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border bg-background/85 px-4 py-4 backdrop-blur sm:px-6 lg:px-8">
         <span className="text-sm font-semibold tracking-tight">Dayflow</span>
         <div className="flex items-center gap-1">

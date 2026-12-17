@@ -48,7 +48,7 @@ export function SidebarBrand() {
 
 export function Sidebar() {
   return (
-    <aside className="hidden border-r border-sidebar-border bg-sidebar lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:flex lg:w-64 lg:flex-col">
+    <aside className="hidden border-r border-sidebar-border bg-sidebar/80 backdrop-blur-xl lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:flex lg:w-64 lg:flex-col">
       <SidebarBrand />
       <SidebarNav />
     </aside>
