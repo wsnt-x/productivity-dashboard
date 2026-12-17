@@ -4,6 +4,26 @@
     {
       "source": "/api/:path*",
       "destination": "https://dayflow-api-eight.vercel.app/api/:path*"
+    },
+    {
+      "source": "/settings",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/focus",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/tasks",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/statistics",
+      "destination": "/index.html"
     }
   ]
 }
