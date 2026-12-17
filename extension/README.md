@@ -6,7 +6,7 @@
     <img alt="Manifest V3" src="https://img.shields.io/badge/Manifest-V3-18181B?style=flat-square" />
     <img alt="Chrome 121+" src="https://img.shields.io/badge/Chrome-121%2B-18181B?style=flat-square&logo=googlechrome&logoColor=white" />
     <img alt="Firefox 121+" src="https://img.shields.io/badge/Firefox-121%2B-18181B?style=flat-square&logo=firefox&logoColor=white" />
-    <img alt="Version 0.3.3" src="https://img.shields.io/badge/version-0.3.3-18181B?style=flat-square" />
+    <img alt="Version 0.3.4" src="https://img.shields.io/badge/version-0.3.4-18181B?style=flat-square" />
     <img alt="Always dark" src="https://img.shields.io/badge/theme-always_dark-18181B?style=flat-square" />
   </p>
 </div>
